@@ -1,0 +1,49 @@
+export type Status = 'Not started' | 'In progress' | 'Completed';
+export type ProgramType = 'Swim Safely Series' | 'Learn-to-Swim';
+export type User = {id:string; name:string; initials:string; role:string; access:'Administrator'|'Task Collaborator'; active:boolean};
+export type Step = {id:string; name:string; role:string; offset:number; phase:string; prerequisite?:string};
+export type Profile = {id:string; name:string; type:ProgramType; steps:Step[]};
+export type Program = {id:string; name:string; type:ProgramType; city:string; state:string; start:string; siteId:string; profileId:string};
+export type Task = {id:string; programId:string; stepId:string; name:string; role:string; owner:string; due:string; status:Status; notes:string; phase:string; dependencies:string[]; completedBy?:string; completedAt?:string};
+export type Activity = {id:string; text:string; at:string; programId:string};
+export type Store = {version:1; programs:Program[]; tasks:Task[]; activity:Activity[]};
+export const users:User[] = [
+ {id:'alex',name:'Alex Morgan',initials:'AM',role:'Program Manager',access:'Administrator',active:true},
+ {id:'jamie',name:'Jamie Chen',initials:'JC',role:'Program Assistant',access:'Task Collaborator',active:true},
+ {id:'sam',name:'Sam Rivera',initials:'SR',role:'Marketing Director',access:'Task Collaborator',active:true},
+ {id:'robin',name:'Robin Ellis',initials:'RE',role:'Operations Director',access:'Task Collaborator',active:true},
+ {id:'taylor',name:'Taylor Brooks',initials:'TB',role:'Program Assistant',access:'Task Collaborator',active:true},
+ {id:'casey',name:'Casey Park',initials:'CP',role:'Development Director',access:'Task Collaborator',active:false},
+];
+const steps:Step[] = [
+ {id:'scope',name:'Confirm program scope with partner',role:'Program Manager',offset:-42,phase:'Before program'},
+ {id:'venue',name:'Confirm pool availability',role:'Operations Director',offset:-35,phase:'Before program',prerequisite:'scope'},
+ {id:'team',name:'Coordinate instructor team',role:'Program Manager',offset:-28,phase:'Before program',prerequisite:'venue'},
+ {id:'registration',name:'Prepare registration information',role:'Program Assistant',offset:-21,phase:'Before program'},
+ {id:'outreach',name:'Share family outreach materials',role:'Marketing Director',offset:-14,phase:'Before program',prerequisite:'registration'},
+ {id:'supplies',name:'Review equipment and supplies',role:'Operations Director',offset:-7,phase:'Before program'},
+ {id:'brief',name:'Send staff program briefing',role:'Program Manager',offset:-2,phase:'Before program',prerequisite:'team'},
+ {id:'attendance',name:'Record first-day attendance',role:'Program Assistant',offset:0,phase:'During program'},
+ {id:'feedback',name:'Collect partner feedback',role:'Program Manager',offset:14,phase:'After program'},
+ {id:'report',name:'Prepare program impact summary',role:'Development Director',offset:21,phase:'After program',prerequisite:'feedback'},
+];
+export const profiles:Profile[] = [
+ {id:'college',name:'College partner · sample profile',type:'Swim Safely Series',steps},
+ {id:'community',name:'Community pool · sample profile',type:'Swim Safely Series',steps:steps.map(s=>s.id==='team'?{...s,name:'Coordinate community instructor team',offset:-30}:s)},
+ {id:'ymca',name:'YMCA partner · sample profile',type:'Learn-to-Swim',steps:steps.map(s=>s.id==='venue'?{...s,name:'Confirm YMCA pool schedule',offset:-28}:s)},
+];
+export function addDays(date:string,offset:number) { const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10); }
+export function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+export function progress(tasks:Task[]){return tasks.length?Math.round(tasks.filter(t=>t.status==='Completed').length/tasks.length*100):0;}
+export function overdue(t:Task,date=today()){return t.status!=='Completed'&&t.due<date;}
+export function generateTasks(p:Program,profile:Profile):Task[]{return profile.steps.map(s=>{const matches=users.filter(u=>u.active&&u.role===s.role);return {id:`${p.id}-${s.id}`,programId:p.id,stepId:s.id,name:s.name,role:s.role,owner:matches.length===1?matches[0].id:'',due:addDays(p.start,s.offset),status:'Not started',notes:'',phase:s.phase,dependencies:s.prerequisite?[`${p.id}-${s.prerequisite}`]:[]};});}
+export function initialStore():Store{
+ const day=today();
+ const programs:Program[]=[
+ {id:'p1',name:'Seattle Swim Safely',type:'Swim Safely Series',city:'Seattle',state:'WA',start:addDays(day,21),siteId:'site-seattle',profileId:'college'},
+ {id:'p2',name:'Tacoma Learn-to-Swim',type:'Learn-to-Swim',city:'Tacoma',state:'WA',start:addDays(day,7),siteId:'site-tacoma',profileId:'ymca'},
+ {id:'p3',name:'Portland Swim Safely',type:'Swim Safely Series',city:'Portland',state:'OR',start:addDays(day,42),siteId:'site-portland',profileId:'community'},
+ {id:'p4',name:'Bellevue Learn-to-Swim',type:'Learn-to-Swim',city:'Bellevue',state:'WA',start:addDays(day,-14),siteId:'site-bellevue',profileId:'ymca'}];
+ const tasks=programs.flatMap((p,i)=>generateTasks(p,profiles.find(f=>f.id===p.profileId)!).map((t,j)=>{const done=j<[3,4,1,8][i];return {...t,owner:t.role==='Program Assistant'?(j%2?'jamie':'taylor'):t.owner,status:done?'Completed' as Status:j===4?'In progress' as Status:'Not started' as Status,completedBy:done?(t.owner||'jamie'):undefined,completedAt:done?new Date().toISOString():undefined};}));
+ return {version:1,programs,tasks,activity:[{id:'seed',text:'Demo workspace is ready to explore',at:new Date().toISOString(),programId:'p1'}]};
+}
