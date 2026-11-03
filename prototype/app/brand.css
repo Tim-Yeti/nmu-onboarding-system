@@ -1,0 +1,23 @@
+/* Brand accents derived from the user-supplied NMU logo. */
+.brand{background:#fff url('/brand/nmu-logo.png') no-repeat center;background-size:contain;width:100%;height:87px;position:relative}
+.brand>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.workspace-label{margin-top:30px}
+.nmu-mission-banner{display:grid;grid-template-columns:1.1fr 1fr;min-height:224px;background:#292c77;border-radius:10px;overflow:hidden;margin:0 0 26px}
+.nmu-mission-copy{padding:29px 32px;color:#fff}
+.nmu-mission-kicker{font-size:8px;letter-spacing:1.8px;color:#bce8f3;font-weight:600}
+.nmu-mission-copy h2{font-family:Georgia,serif;font-size:31px;line-height:1.13;color:#fff;margin:13px 0 11px;font-weight:400;letter-spacing:-.5px}
+.nmu-mission-copy p{font-size:11px;line-height:1.7;max-width:320px;color:#e0e6f7;margin:0}
+.nmu-mission-signature{display:flex;gap:8px;align-items:center;color:#74d4ef;letter-spacing:1.5px;font-size:8px;margin-top:19px}
+.nmu-mission-photo{position:relative;min-height:224px;overflow:hidden}
+.nmu-mission-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 52%}
+.nmu-mission-photo:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#111a3c85,transparent 50%)}
+.nmu-mission-photo>span{position:absolute;bottom:17px;left:20px;color:#fff;font-size:10px;z-index:1;text-shadow:0 1px 4px #0008}
+.nav-item.active{background:#edf1fb;color:#30357b}
+.primary{background:#303781;border-color:#303781}
+.progress-track>div{background:#329bc2}
+.stat-icon,.stat .icon-0,.stat .icon-1{color:#3899bd}
+.art-0{background:#dfedf6}.art-0>svg{color:#b6d6e9}
+.art-1{background:#e7e7f6}.art-1>svg{color:#c9c8e9}
+.mission>svg{color:#39a8cb}
+@media(max-width:1150px){.brand{height:73px}.nmu-mission-copy{padding:25px}.nmu-mission-copy h2{font-size:28px}}
+@media(max-width:760px){.brand{width:155px;height:70px;background-position:left center}.nmu-mission-banner{grid-template-columns:1fr}.nmu-mission-copy{padding:25px}.nmu-mission-copy h2{font-size:30px}.nmu-mission-photo{min-height:180px}.nmu-mission-photo img{object-position:center 48%}.nmu-mission-copy p{max-width:100%}}
