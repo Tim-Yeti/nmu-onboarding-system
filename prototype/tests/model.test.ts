@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {addDays,generateTasks,initialStore,profiles,progress,users,type Program} from '../lib/model.ts';
+import {addDays,generateTasks,initialStore,profiles,progress,users,earliestProgramStart,validProgramStart,programColor,type Program} from '../lib/model.ts';
 test('Day 1 offsets cross year, month and leap-day boundaries',()=>{
  assert.equal(addDays('2027-01-02',-7),'2026-12-26');
  assert.equal(addDays('2028-02-28',2),'2028-03-01');
@@ -20,5 +20,17 @@ test('seed data has valid relationships and rollups respond to task updates',()=
  const s=initialStore();assert.equal(s.programs.length,4);assert.equal(s.tasks.length,40);
  for(const t of s.tasks){assert.ok(s.programs.some(p=>p.id===t.programId));assert.ok(!t.owner||users.some(u=>u.id===t.owner&&u.active));for(const d of t.dependencies)assert.ok(s.tasks.some(other=>other.id===d&&other.programId===t.programId));}
  const list=s.tasks.filter(t=>t.programId==='p1');assert.equal(progress(list),30);
- const pending=list.find(t=>t.status!=='Completed')!;assert.equal(progress(list.map(t=>t.id===pending.id?{...t,status:'Completed'}:t)),40);
+ const pending=list.find(t=>t.status!=='Done')!;assert.equal(progress(list.map(t=>t.id===pending.id?{...t,status:'Done'}:t)),40);
+});
+
+test('112-day preparation boundary rejects the previous day and permits the boundary',()=>{
+ const minimum=earliestProgramStart('2026-11-05');
+ assert.equal(minimum,'2027-02-25');
+ assert.equal(validProgramStart('2027-02-24','2026-11-05'),false);
+ assert.equal(validProgramStart('2027-02-25','2026-11-05'),true);
+});
+test('generated tasks include detailed instructions and program colors remain consistent',()=>{
+ const s=initialStore();assert.ok(s.tasks.every(t=>t.description&&t.description.length>40));
+ assert.equal(programColor(s.programs[0]),programColor(s.programs[2]));
+ assert.equal(programColor({...s.programs[0],color:'#dceee5'}),'#dceee5');
 });

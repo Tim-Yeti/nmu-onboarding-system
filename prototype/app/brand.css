@@ -21,3 +21,14 @@
 .mission>svg{color:#39a8cb}
 @media(max-width:1150px){.brand{height:73px}.nmu-mission-copy{padding:25px}.nmu-mission-copy h2{font-size:28px}}
 @media(max-width:760px){.brand{width:155px;height:70px;background-position:left center}.nmu-mission-banner{grid-template-columns:1fr}.nmu-mission-copy{padding:25px}.nmu-mission-copy h2{font-size:30px}.nmu-mission-photo{min-height:180px}.nmu-mission-photo img{object-position:center 48%}.nmu-mission-copy p{max-width:100%}}
+
+/* Task-focused administrator workspace. */
+button.stat{text-align:left;font:inherit;cursor:pointer;background:#fff;width:100%;transition:box-shadow .15s,transform .15s}
+button.stat:hover{box-shadow:0 4px 16px #203d5820;transform:translateY(-2px)}
+button.stat:focus-visible{outline:3px solid #329bc2;outline-offset:3px}
+.card-art{height:90px!important}.card-art>svg{height:48px}
+.collaborator-purpose{display:flex;align-items:center;gap:16px;background:#eaf5f7;border-left:4px solid #329bc2;border-radius:8px;padding:18px 22px;margin-bottom:22px;color:#23495a}
+.collaborator-purpose p{margin:5px 0 0;line-height:1.6;font-size:13px}
+.task-description{background:#f3f7fa;padding:16px;border-radius:8px}.task-description h3{margin:0 0 8px}.task-description p{line-height:1.7;margin:0 0 8px}.task-description small{color:#64748b}
+.toolbar{flex-wrap:wrap;gap:12px}.toolbar select{max-width:260px}.review-table input{max-width:100%}
+button:disabled{opacity:.5;cursor:not-allowed}
