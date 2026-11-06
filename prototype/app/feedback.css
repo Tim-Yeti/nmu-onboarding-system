@@ -9,3 +9,7 @@
 .past-date-warning{color:#97633d!important;background:#fcf4e8;padding:11px;border-radius:5px;line-height:1.6}.detail-summary select{padding:6px;border:1px solid #dce5df;border-radius:5px}
 @media(max-width:1000px){.home-panels{grid-template-columns:1fr}.reminder-form{flex-wrap:wrap}.home-filter>span{display:none}}
 @media(max-width:760px){.reminder-form label:first-child{flex-basis:100%}.home-filter{flex-wrap:wrap}.home-filter select{max-width:240px}.deadline-links{flex-wrap:wrap}.home-panels{gap:16px}.program-grid{grid-template-columns:1fr}.program-photo{object-position:center 46%}}
+
+.account-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 24px;background:#edf1fa;color:#28347e;font-size:13px;flex-wrap:wrap}.account-bar form{margin:0}.login-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:#f4f7f5}.login-card{background:white;border:1px solid #dce5df;border-radius:16px;padding:40px;max-width:520px;display:grid;gap:24px;box-shadow:0 12px 40px #15374b10}.login-card h1{font-size:30px;line-height:1.25}.login-card p,.login-card small{line-height:1.7;color:#5a7467}.danger{border:1px solid #c85555;background:#fff6f6;color:#a22c2c;border-radius:6px;padding:9px 14px;cursor:pointer}.modal-footer{flex-wrap:wrap}
+
+.account-bar{margin-left:235px}@media(max-width:1150px){.account-bar{margin-left:195px}}@media(max-width:760px){.account-bar{margin-left:0}}

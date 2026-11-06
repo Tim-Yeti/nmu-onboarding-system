@@ -27,7 +27,7 @@ For development use npm run dev.
 
 ## Scope and assumptions
 
-All programs, identities, tasks, offsets and instructions are fictional examples. The NonYMCA profile label follows Angela's version and still needs sponsor validation. There is no Airtable connection, real authentication, email sending, push delivery or cross-device synchronization. Demo user selection only simulates permissions; all mock data is delivered to the browser.
+All programs, identities, tasks, offsets and instructions are fictional examples. The NonYMCA profile label follows Angela's version and still needs sponsor validation. The demo has no Airtable connection, email sending, push delivery or cross-device synchronization. This branch adds Google account authentication at `/`; see the setup section below. Demo user selection only simulates permissions; all mock data is delivered to the browser.
 
 Day 1 defaults to the browser's local today. The 112-day minimum was removed because the sponsor feedback did not confirm such a rule. Task deadlines may fall before Day 1 or after it. Past deadlines produce a review warning, not a creation block.
 
@@ -39,6 +39,18 @@ Data uses localStorage key nmu-feedback-v2 to keep this revision's trial data se
 
 ## Deploy
 
-Use the existing Tim-Yeti/nmu-onboarding-system repository on the independent feedback-dashboard-v2 branch. Vercel Root Directory: prototype. Framework: Next.js. Build Command: npm run build. No environment variables or production credentials are required.
+Use the existing Tim-Yeti/nmu-onboarding-system repository on the independent feedback-dashboard-v2 branch. Vercel Root Directory: prototype. Framework: Next.js. Build Command: npm run build. The `/demo` route requires no environment variables. Google sign-in requires the server environment variables in `.env.example`; see GOOGLE-SIGN-IN.md.
 
 Keep Airtable secrets server-side when implementing the future integration. Validate real fields, linked records, template offsets, permissions and date-change policies first.
+
+
+## Personal feedback branch
+
+`liy412/task-management-google-auth` is based on `feedback-dashboard-v2` at `96c0840`.
+
+- Create-program review supports adding custom tasks and removing template tasks, without changing the reusable template. At least one task is required.
+- After creation, administrators can open a program and choose **Add task**, including title, instructions, owner, deadline and phase. Open a task to **Delete task** with confirmation. Removing a task also removes prerequisite references to it and updates progress/counts. Collaborators keep their existing update-only permissions.
+- `/` provides Google account sign-in/out. `/demo` retains the sponsor demo. Follow `GOOGLE-SIGN-IN.md` for the required Google Cloud and deployment setup. Login is not active until those environment variables are supplied.
+- The active-program dashboard link preserves the selected program. Collaborator task filters include Needs attention.
+
+Validation: `npm test` and `npm run build`. OAuth end-to-end requires configured credentials and a test Google account.
