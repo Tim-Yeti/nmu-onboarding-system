@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {addDays,generateTasks,initialStore,profiles,progress,users,earliestProgramStart,validProgramStart,programColor,type Program} from '../lib/model.ts';
+import {addDays,generateTasks,initialStore,profiles,progress,users,validProgramStart,programColor,type Program} from '../lib/model.ts';
 test('Day 1 offsets cross year, month and leap-day boundaries',()=>{
  assert.equal(addDays('2027-01-02',-7),'2026-12-26');
  assert.equal(addDays('2028-02-28',2),'2028-03-01');
@@ -23,11 +23,11 @@ test('seed data has valid relationships and rollups respond to task updates',()=
  const pending=list.find(t=>t.status!=='Done')!;assert.equal(progress(list.map(t=>t.id===pending.id?{...t,status:'Done'}:t)),40);
 });
 
-test('112-day preparation boundary rejects the previous day and permits the boundary',()=>{
- const minimum=earliestProgramStart('2026-11-05');
- assert.equal(minimum,'2027-02-25');
- assert.equal(validProgramStart('2027-02-24','2026-11-05'),false);
- assert.equal(validProgramStart('2027-02-25','2026-11-05'),true);
+test('Day 1 accepts today and dates within 112 days; rejects invalid dates',()=>{
+ assert.equal(validProgramStart('2026-11-06'),true);
+ assert.equal(validProgramStart('2026-12-01'),true);
+ assert.equal(validProgramStart('2026-02-30'),false);
+ assert.equal(validProgramStart(''),false);
 });
 test('generated tasks include detailed instructions and program colors remain consistent',()=>{
  const s=initialStore();assert.ok(s.tasks.every(t=>t.description&&t.description.length>40));
