@@ -6,7 +6,8 @@ export type Profile = {id:string; name:string; type:ProgramType; steps:Step[]};
 export type Program = {id:string; name:string; type:ProgramType; city:string; state:string; start:string; siteId:string; profileId:string; color?:string};
 export type Task = {id:string; programId:string; stepId:string; name:string; description?:string; role:string; owner:string; due:string; status:Status; notes:string; phase:string; dependencies:string[]; completedBy?:string; completedAt?:string};
 export type Activity = {id:string; text:string; at:string; programId:string};
-export type Store = {version:1; programs:Program[]; tasks:Task[]; activity:Activity[]};
+export type Reminder = {id:string; owner:string; title:string; due:string; done:boolean};
+export type Store = {reminders?:Reminder[]; version:1; programs:Program[]; tasks:Task[]; activity:Activity[]};
 export const users:User[] = [
  {id:'alex',name:'Alex Morgan',initials:'AM',role:'Program Manager',access:'Administrator',active:true},
  {id:'jamie',name:'Jamie Chen',initials:'JC',role:'Program Assistant',access:'Task Collaborator',active:true},
@@ -48,7 +49,7 @@ export function addDays(date:string,offset:number) { const d=new Date(date+'T12:
 export function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 export function progress(tasks:Task[]){return tasks.length?Math.round(tasks.filter(t=>t.status==='Done').length/tasks.length*100):0;}
 export function overdue(t:Task,date=today()){return t.status!=='Done'&&t.due<date;}
-export function generateTasks(p:Program,profile:Profile):Task[]{return profile.steps.map(s=>{const matches=users.filter(u=>u.active&&u.role===s.role);return {id:`${p.id}-${s.id}`,programId:p.id,stepId:s.id,name:s.name,description:taskDescriptions[s.id],role:s.role,owner:matches.length===1?matches[0].id:'',due:addDays(p.start,s.offset),status:'Not started',notes:'',phase:s.phase,dependencies:s.prerequisite?[`${p.id}-${s.prerequisite}`]:[]};});}
+export function generateTasks(p:Program,profile:Profile):Task[]{return profile.steps.map(s=>{const matches=users.filter(u=>u.active&&u.role===s.role);return {id:`${p.id}-${s.id}`,programId:p.id,stepId:s.id,name:s.name,description:s.description||taskDescriptions[s.id],role:s.role,owner:matches.length===1?matches[0].id:'',due:addDays(p.start,s.offset),status:'Not started',notes:'',phase:s.phase,dependencies:s.prerequisite?[`${p.id}-${s.prerequisite}`]:[]};});}
 export function initialStore():Store{
  const day=today();
  const programs:Program[]=[
@@ -60,7 +61,5 @@ export function initialStore():Store{
  return {version:1,programs,tasks,activity:[{id:'seed',text:'Demo workspace is ready to explore',at:new Date().toISOString(),programId:'p1'}]};
 }
 
-export const MIN_PREPARATION_DAYS=112;
-export function earliestProgramStart(date=today()){return addDays(date,MIN_PREPARATION_DAYS);}
-export function validProgramStart(start:string,date=today()){return /^\d{4}-\d{2}-\d{2}$/.test(start)&&start>=earliestProgramStart(date)&&start<='2100-12-31';}
+export function validProgramStart(start:string){if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||start<'2000-01-01'||start>'2100-12-31')return false;const d=new Date(start+'T12:00:00Z');return !Number.isNaN(d.valueOf())&&d.toISOString().slice(0,10)===start;}
 export function programColor(program:Program){return program.color||(program.type==='Swim Safely Series'?'#dfedf6':'#e7e7f6');}
