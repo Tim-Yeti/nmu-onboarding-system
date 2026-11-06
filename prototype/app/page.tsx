@@ -1,4 +1,6 @@
 import { auth, authConfigured, signIn, signOut } from "@/auth";
+import { AuthError } from "next-auth";
+import { redirect } from "next/navigation";
 import Workspace from "./workspace";
 export const dynamic = "force-dynamic";
 export default async function Page({
@@ -25,7 +27,12 @@ export default async function Page({
             <form
               action={async () => {
                 "use server";
-                await signIn("google", { redirectTo: "/" });
+                try {
+                  await signIn("google", { redirectTo: "/" });
+                } catch (error) {
+                  if (error instanceof AuthError) redirect('/?error=SignInFailed');
+                  throw error;
+                }
               }}
             >
               <button className="primary">Sign in with Google</button>

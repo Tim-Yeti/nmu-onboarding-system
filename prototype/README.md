@@ -39,7 +39,7 @@ Data uses localStorage key nmu-feedback-v2 to keep this revision's trial data se
 
 ## Deploy
 
-Use the existing Tim-Yeti/nmu-onboarding-system repository on the independent feedback-dashboard-v2 branch. Vercel Root Directory: prototype. Framework: Next.js. Build Command: npm run build. The `/demo` route requires no environment variables. Google sign-in requires the server environment variables in `.env.example`; see GOOGLE-SIGN-IN.md.
+Use the existing Tim-Yeti/nmu-onboarding-system Vercel project, with Production Branch set to main. Vercel Root Directory: prototype. Framework: Next.js. Build Command: npm run build. The `/demo` route requires no environment variables. Google sign-in requires the server environment variables in `.env.example`; see GOOGLE-SIGN-IN.md.
 
 Keep Airtable secrets server-side when implementing the future integration. Validate real fields, linked records, template offsets, permissions and date-change policies first.
 
@@ -53,4 +53,4 @@ Keep Airtable secrets server-side when implementing the future integration. Vali
 - `/` provides Google account sign-in/out. `/demo` retains the sponsor demo. Follow `GOOGLE-SIGN-IN.md` for the required Google Cloud and deployment setup. Login is not active until those environment variables are supplied.
 - The active-program dashboard link preserves the selected program. Collaborator task filters include Needs attention.
 
-Validation: `npm test` and `npm run build`. OAuth end-to-end requires configured credentials and a test Google account.
+Validation: `npm test`, `npm run build`, then `npm run test:auth`. OAuth end-to-end requires configured credentials and a test Google account.
