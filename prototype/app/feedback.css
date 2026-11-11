@@ -30,3 +30,10 @@
 .task-attachments a { text-decoration: underline; color: #28347e; align-self: center; }
 .task-attachments input { max-width: 100%; }
 .task-attachments .template-actions { align-items: center; }
+
+.template-step summary { cursor: pointer; font-weight: 600; overflow-wrap: anywhere; }
+.template-step-content { display: grid; gap: 10px; padding-top: 10px; }
+.template-step-content > button { justify-self: start; }
+.location-controls { flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.location-controls label { display: flex; align-items: center; gap: 6px; }
+.location-controls select { max-width: 180px; }

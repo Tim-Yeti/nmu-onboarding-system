@@ -29,3 +29,9 @@ Use a test base or test tables first. Configure the base, table, and File field 
 Airtable persists the bytes. The application checks the signed-in account and the task/attachment relationship and reads a fresh Airtable download URL for each open or download. No Airtable URL or token is sent to the browser. PDF and supported images have an Open option. Office files are downloaded for opening in their native apps. Uploads are limited to 4 MiB.
 
 The attachment API has tests with a simulated Airtable service, including separate authorized accounts. Live verification requires the mapped task to be visible in both accounts' workspaces, and a real test base and deployment with Google sign-in. Until the shared task backend is connected, tasks created locally are browser-only. The attachment integration does not make those tasks visible on a second device.
+
+## Program and template management
+
+Program records can include an optional Region alongside State and City. Keep legacy blank locations and derive filter choices from the saved records. Program edits preserve the original template reference, task IDs and deadlines, including when Day 1 changes. Template deletion only removes the saved template. Program deletion removes its local tasks and activity and clears references to those tasks from surviving dependencies.
+
+When integrating shared program deletion, apply the equivalent cleanup on the server, including the linked attachment records for deleted tasks. Local program deletion does not mutate shared Airtable records.

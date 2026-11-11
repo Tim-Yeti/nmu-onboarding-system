@@ -29,6 +29,7 @@ export type Program = {
   type: ProgramType;
   city: string;
   state: string;
+  region?: string;
   start: string;
   siteId: string;
   profileId: string;

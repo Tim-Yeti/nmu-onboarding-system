@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DeleteConfirmation } from "./program-controls";
 import { Plus, X } from "lucide-react";
 import {
   taskDescriptions,
@@ -14,14 +15,19 @@ import { duplicateTemplate, removeTemplateStep } from "@/lib/member2";
 export default function Templates({
   templates,
   onSave,
+  onDelete,
 }: {
   templates: Profile[];
   onSave: (template: Profile) => void;
+  onDelete: (id: string) => void;
 }) {
   const [draft, setDraft] = useState<Profile | null>(null);
+  const [deleting, setDeleting] = useState<Profile | null>(null);
+  const [expanded, setExpanded] = useState<string[]>([]);
   const [error, setError] = useState("");
   function open(template: Profile) {
     setError("");
+    setExpanded([]);
     setDraft({
       ...template,
       steps: template.steps.map((step) => ({
@@ -87,12 +93,36 @@ export default function Templates({
                   >
                     Duplicate
                   </button>
+                  <button
+                    className="danger"
+                    onClick={() => setDeleting(template)}
+                  >
+                    Delete template
+                  </button>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      {!templates.length && (
+        <div className="empty">
+          <h3>No templates yet</h3>
+          <p>Create a template to generate tasks for a new program.</p>
+        </div>
+      )}
+      {deleting && (
+        <DeleteConfirmation
+          title={`Delete template “${deleting.name}”?`}
+          description="This removes the template from program creation. Existing programs keep their tasks."
+          action="Delete template"
+          onCancel={() => setDeleting(null)}
+          onConfirm={() => {
+            onDelete(deleting.id);
+            setDeleting(null);
+          }}
+        />
+      )}
       {draft && (
         <div className="overlay">
           <section
@@ -112,6 +142,12 @@ export default function Templates({
               </button>
             </div>
             <form
+              onInvalidCapture={(event) => {
+                const section = (event.target as HTMLElement).closest(
+                  "details",
+                );
+                if (section) section.open = true;
+              }}
               onSubmit={(event) => {
                 event.preventDefault();
                 if (
@@ -168,146 +204,166 @@ export default function Templates({
                   </select>
                 </label>
                 {draft.steps.map((step, index) => (
-                  <fieldset className="template-step" key={step.id}>
-                    <legend>Task {index + 1}</legend>
-                    <label>
-                      Task title
-                      <input
-                        required
-                        maxLength={160}
-                        value={step.name}
-                        onChange={(e) =>
-                          updateStep(step.id, { name: e.target.value })
-                        }
-                      />
-                    </label>
-                    <label>
-                      Description
-                      <textarea
-                        rows={2}
-                        maxLength={4000}
-                        value={step.description ?? ""}
-                        onChange={(e) =>
-                          updateStep(step.id, { description: e.target.value })
-                        }
-                      />
-                    </label>
-                    <div className="template-step-fields">
+                  <details
+                    className="template-step"
+                    key={step.id}
+                    open={expanded.includes(step.id)}
+                    onToggle={(event) => {
+                      const isOpen = event.currentTarget.open;
+                      setExpanded((current) =>
+                        isOpen
+                          ? current.includes(step.id)
+                            ? current
+                            : [...current, step.id]
+                          : current.filter((id) => id !== step.id),
+                      );
+                    }}
+                  >
+                    <summary>
+                      {step.name.trim() || `Untitled task ${index + 1}`}
+                    </summary>
+                    <div className="template-step-content">
                       <label>
-                        Assigned role
-                        <select
-                          value={step.role}
-                          onChange={(e) =>
-                            updateStep(step.id, { role: e.target.value })
-                          }
-                        >
-                          <option value="">Unassigned</option>
-                          {[...new Set(users.map((user) => user.role))].map(
-                            (role) => (
-                              <option key={role}>{role}</option>
-                            ),
-                          )}
-                        </select>
-                      </label>
-                      <label>
-                        Day offset
+                        Task title
                         <input
                           required
-                          type="number"
-                          min={-3650}
-                          max={3650}
-                          step={1}
-                          value={Number.isNaN(step.offset) ? "" : step.offset}
+                          maxLength={160}
+                          value={step.name}
                           onChange={(e) =>
-                            updateStep(step.id, {
-                              offset: e.target.valueAsNumber,
-                            })
+                            updateStep(step.id, { name: e.target.value })
                           }
                         />
                       </label>
                       <label>
-                        Phase
-                        <select
-                          value={step.phase}
+                        Description
+                        <textarea
+                          rows={2}
+                          maxLength={4000}
+                          value={step.description ?? ""}
                           onChange={(e) =>
-                            updateStep(step.id, { phase: e.target.value })
+                            updateStep(step.id, { description: e.target.value })
                           }
-                        >
-                          {[
-                            "Before program",
-                            "During program",
-                            "After program",
-                          ].map((phase) => (
-                            <option key={phase}>{phase}</option>
-                          ))}
-                        </select>
+                        />
                       </label>
-                      <label>
-                        Prerequisite
-                        <select
-                          value={step.prerequisite ?? ""}
-                          onChange={(e) =>
-                            updateStep(step.id, {
-                              prerequisite: e.target.value || undefined,
-                            })
-                          }
-                        >
-                          <option value="">None</option>
-                          {draft.steps
-                            .filter((candidate) => {
-                              const visited = new Set([step.id]);
-                              let current: Step | undefined = candidate;
-                              while (current) {
-                                if (visited.has(current.id)) return false;
-                                visited.add(current.id);
-                                const prerequisite: string | undefined =
-                                  current.prerequisite;
-                                current = draft.steps.find(
-                                  (item) => item.id === prerequisite,
-                                );
-                              }
-                              return true;
-                            })
-                            .map((candidate) => (
-                              <option key={candidate.id} value={candidate.id}>
-                                {candidate.name || "Untitled task"}
-                              </option>
+                      <div className="template-step-fields">
+                        <label>
+                          Assigned role
+                          <select
+                            value={step.role}
+                            onChange={(e) =>
+                              updateStep(step.id, { role: e.target.value })
+                            }
+                          >
+                            <option value="">Unassigned</option>
+                            {[...new Set(users.map((user) => user.role))].map(
+                              (role) => (
+                                <option key={role}>{role}</option>
+                              ),
+                            )}
+                          </select>
+                        </label>
+                        <label>
+                          Day offset
+                          <input
+                            required
+                            type="number"
+                            min={-3650}
+                            max={3650}
+                            step={1}
+                            value={Number.isNaN(step.offset) ? "" : step.offset}
+                            onChange={(e) =>
+                              updateStep(step.id, {
+                                offset: e.target.valueAsNumber,
+                              })
+                            }
+                          />
+                        </label>
+                        <label>
+                          Phase
+                          <select
+                            value={step.phase}
+                            onChange={(e) =>
+                              updateStep(step.id, { phase: e.target.value })
+                            }
+                          >
+                            {[
+                              "Before program",
+                              "During program",
+                              "After program",
+                            ].map((phase) => (
+                              <option key={phase}>{phase}</option>
                             ))}
-                        </select>
-                      </label>
+                          </select>
+                        </label>
+                        <label>
+                          Prerequisite
+                          <select
+                            value={step.prerequisite ?? ""}
+                            onChange={(e) =>
+                              updateStep(step.id, {
+                                prerequisite: e.target.value || undefined,
+                              })
+                            }
+                          >
+                            <option value="">None</option>
+                            {draft.steps
+                              .filter((candidate) => {
+                                const visited = new Set([step.id]);
+                                let current: Step | undefined = candidate;
+                                while (current) {
+                                  if (visited.has(current.id)) return false;
+                                  visited.add(current.id);
+                                  const prerequisite: string | undefined =
+                                    current.prerequisite;
+                                  current = draft.steps.find(
+                                    (item) => item.id === prerequisite,
+                                  );
+                                }
+                                return true;
+                              })
+                              .map((candidate) => (
+                                <option key={candidate.id} value={candidate.id}>
+                                  {candidate.name || "Untitled task"}
+                                </option>
+                              ))}
+                          </select>
+                        </label>
+                      </div>
+                      <button
+                        type="button"
+                        className="danger"
+                        onClick={() =>
+                          setDraft({
+                            ...draft,
+                            steps: removeTemplateStep(draft.steps, step.id),
+                          })
+                        }
+                      >
+                        Remove template task
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      className="danger"
-                      onClick={() =>
-                        setDraft({
-                          ...draft,
-                          steps: removeTemplateStep(draft.steps, step.id),
-                        })
-                      }
-                    >
-                      Remove template task
-                    </button>
-                  </fieldset>
+                  </details>
                 ))}
                 <button
                   type="button"
                   className="secondary"
-                  onClick={() =>
+                  onClick={() => {
+                    const id = crypto.randomUUID();
                     setDraft({
                       ...draft,
                       steps: [
                         ...draft.steps,
                         {
-                          id: crypto.randomUUID(),
+                          id,
                           name: "",
                           role: "",
                           offset: 0,
                           phase: "Before program",
                         },
                       ],
-                    })
-                  }
+                    });
+                    setExpanded((current) => [...current, id]);
+                  }}
                 >
                   <Plus size={16} /> Add template task
                 </button>

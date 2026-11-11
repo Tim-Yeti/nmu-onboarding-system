@@ -1,6 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import Templates from "./templates";
+import { DeleteConfirmation, LocationControls } from "./program-controls";
+import {
+  deleteProgram,
+  deleteTemplate,
+  matchesLocation,
+  programLocation,
+  type LocationFilters,
+} from "@/lib/program-management";
 import TaskAttachments from "./task-attachments";
 import { browserWorkspaceData } from "@/lib/workspace-data";
 import { resourceUrls, saveTemplate, updateCompletion } from "@/lib/member2";
@@ -77,6 +85,9 @@ export default function Home({
     [selected, setSelected] = useState<string | null>(null),
     [addingTask, setAddingTask] = useState(false),
     [create, setCreate] = useState(false),
+    [editingProgram, setEditingProgram] = useState<Program | null>(null),
+    [deletingProgram, setDeletingProgram] = useState<Program | null>(null),
+    [location, setLocation] = useState<LocationFilters>({}),
     [editing, setEditing] = useState<string | null>(null),
     [query, setQuery] = useState(""),
     [filter, setFilter] = useState("All tasks"),
@@ -127,6 +138,9 @@ export default function Home({
     setSelected(null);
     setEditing(null);
     setCreate(false);
+    setEditingProgram(null);
+    setDeletingProgram(null);
+    setLocation({});
     setAddingTask(false);
     setReminderTitle("");
     setQuery("");
@@ -146,8 +160,14 @@ export default function Home({
   const allowedPrograms = programs.filter(
     (p) => admin || scope.some((t) => t.programId === p.id),
   );
+  const locatedPrograms = allowedPrograms
+    .filter((p) => matchesLocation(p, location))
+    .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+  const locatedIds = new Set(locatedPrograms.map((p) => p.id));
   const homeScope = scope.filter(
-      (t) => projectFilter === "all" || t.programId === projectFilter,
+      (t) =>
+        locatedIds.has(t.programId) &&
+        (projectFilter === "all" || t.programId === projectFilter),
     ),
     unfinished = homeScope.filter((t) => t.status !== "Done"),
     late = unfinished.filter((t) => overdue(t));
@@ -260,6 +280,7 @@ export default function Home({
   ).filter((t) => {
     const p = programs.find((p) => p.id === t.programId);
     return (
+      (currentProgram || locatedIds.has(t.programId)) &&
       (projectFilter === "all" || t.programId === projectFilter) &&
       `${t.name} ${p?.name} ${t.role}`
         .toLowerCase()
@@ -284,6 +305,15 @@ export default function Home({
     setQuery("");
     setFilter("All tasks");
   }
+  const projectRows = locatedPrograms.filter(
+    (p) =>
+      (projectFilter === "all" || p.id === projectFilter) &&
+      (filter !== "Active programs" ||
+        progress(scope.filter((t) => t.programId === p.id)) < 100) &&
+      `${p.name} ${programLocation(p)}`
+        .toLowerCase()
+        .includes(query.toLowerCase()),
+  );
   function taskTable(list: Task[]) {
     return (
       <div className="table-scroll">
@@ -522,7 +552,7 @@ export default function Home({
               </h1>
               <p>
                 {currentProgram
-                  ? `${currentProgram.type} · ${currentProgram.city}, ${currentProgram.state} · Day 1: ${dateLabel(currentProgram.start)}`
+                  ? `${currentProgram.type} · ${programLocation(currentProgram)} · Day 1: ${dateLabel(currentProgram.start)}`
                   : page === "Dashboard"
                     ? admin
                       ? "Here’s what’s happening across your swim programs."
@@ -545,9 +575,28 @@ export default function Home({
               </button>
             )}
           </div>
+          {!currentProgram && page !== "Templates" && (
+            <LocationControls
+              programs={allowedPrograms}
+              value={location}
+              onChange={(value) => {
+                setLocation(value);
+                setProjectFilter("all");
+              }}
+            />
+          )}
           {page === "Templates" && admin ? (
             <Templates
               templates={store.templates ?? profiles}
+              onDelete={(id) => {
+                if (!admin) return;
+                setStore((current) =>
+                  current ? deleteTemplate(current, id, profiles) : current,
+                );
+                setToast(
+                  "Template deleted. Existing programs kept their tasks.",
+                );
+              }}
               onSave={(template) => {
                 setStore((current) =>
                   current ? saveTemplate(current, template) : current,
@@ -567,7 +616,7 @@ export default function Home({
                   <option value="all">
                     {admin ? "All programs" : "All my programs"}
                   </option>
-                  {allowedPrograms.map((p) => (
+                  {locatedPrograms.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name}
                     </option>
@@ -604,7 +653,7 @@ export default function Home({
                   },
                   {
                     label: admin ? "Active programs" : "My active programs",
-                    value: allowedPrograms.filter(
+                    value: locatedPrograms.filter(
                       (p) =>
                         (projectFilter === "all" || p.id === projectFilter) &&
                         progress(scope.filter((t) => t.programId === p.id)) <
@@ -855,7 +904,7 @@ export default function Home({
                       Programs in motion{" "}
                       <span className="count">
                         {
-                          allowedPrograms.filter(
+                          locatedPrograms.filter(
                             (p) =>
                               projectFilter === "all" || p.id === projectFilter,
                           ).length
@@ -872,8 +921,14 @@ export default function Home({
                     <ArrowUpRight size={16} />
                   </button>
                 </div>
+                {!locatedPrograms.length && (
+                  <div className="empty">
+                    <h3>No matching programs</h3>
+                    <p>Clear the location filters to see more programs.</p>
+                  </div>
+                )}
                 <div className="program-grid">
-                  {allowedPrograms
+                  {locatedPrograms
                     .filter(
                       (p) => projectFilter === "all" || p.id === projectFilter,
                     )
@@ -916,7 +971,7 @@ export default function Home({
                             <h3>{p.name}</h3>
                             <p>
                               <MapPin size={13} />
-                              {p.city}, {p.state}
+                              {programLocation(p)}
                               <span>·</span>
                               <CalendarDays size={13} />
                               {dateLabel(p.start)}
@@ -983,6 +1038,12 @@ export default function Home({
                   </select>
                 </label>
               </div>
+              {!projectRows.length && (
+                <div className="empty">
+                  <h3>No matching programs</h3>
+                  <p>Try clearing location filters or changing your search.</p>
+                </div>
+              )}
               <div className="table-scroll">
                 <table>
                   <thead>
@@ -996,72 +1057,54 @@ export default function Home({
                     </tr>
                   </thead>
                   <tbody>
-                    {allowedPrograms
-                      .filter(
-                        (p) =>
-                          (projectFilter === "all" || p.id === projectFilter) &&
-                          (filter !== "Active programs" ||
-                            progress(
-                              scope.filter((t) => t.programId === p.id),
-                            ) < 100) &&
-                          `${p.name} ${p.city} ${p.state}`
-                            .toLowerCase()
-                            .includes(query.toLowerCase()),
-                      )
-                      .map((p) => {
-                        const list = scope.filter((t) => t.programId === p.id),
-                          next = list
-                            .filter((t) => t.status !== "Done")
-                            .sort((a, b) => a.due.localeCompare(b.due))[0];
-                        return (
-                          <tr key={p.id}>
-                            <td>
-                              <button
-                                className="task-title"
-                                onClick={() => openProgram(p.id)}
-                              >
-                                {p.name}
-                              </button>
-                              <small>{p.type}</small>
-                            </td>
-                            <td>
-                              {p.city}, {p.state}
-                            </td>
-                            <td>
-                              {dateLabel(p.start)}
-                              <small>{p.start.slice(0, 4)}</small>
-                            </td>
-                            <td>
-                              <div className="mini-progress">
-                                <div className="progress-track">
-                                  <div
-                                    style={{ width: `${progress(list)}%` }}
-                                  />
-                                </div>
-                                <span>{progress(list)}%</span>
+                    {projectRows.map((p) => {
+                      const list = scope.filter((t) => t.programId === p.id),
+                        next = list
+                          .filter((t) => t.status !== "Done")
+                          .sort((a, b) => a.due.localeCompare(b.due))[0];
+                      return (
+                        <tr key={p.id}>
+                          <td>
+                            <button
+                              className="task-title"
+                              onClick={() => openProgram(p.id)}
+                            >
+                              {p.name}
+                            </button>
+                            <small>{p.type}</small>
+                          </td>
+                          <td>{programLocation(p)}</td>
+                          <td>
+                            {dateLabel(p.start)}
+                            <small>{p.start.slice(0, 4)}</small>
+                          </td>
+                          <td>
+                            <div className="mini-progress">
+                              <div className="progress-track">
+                                <div style={{ width: `${progress(list)}%` }} />
                               </div>
-                              <small>
-                                {list.filter((t) => t.status === "Done").length}{" "}
-                                / {list.length} complete
-                              </small>
-                            </td>
-                            <td>
-                              {next
-                                ? dateLabel(next.due)
-                                : "All tasks completed"}
-                            </td>
-                            <td>
-                              <button
-                                className="icon-button"
-                                aria-label={`View ${p.name}`}
-                                onClick={() => openProgram(p.id)}
-                              >
-                                <ArrowUpRight size={18} />
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
+                              <span>{progress(list)}%</span>
+                            </div>
+                            <small>
+                              {list.filter((t) => t.status === "Done").length} /{" "}
+                              {list.length} complete
+                            </small>
+                          </td>
+                          <td>
+                            {next ? dateLabel(next.due) : "All tasks completed"}
+                          </td>
+                          <td>
+                            <button
+                              className="icon-button"
+                              aria-label={`View ${p.name}`}
+                              onClick={() => openProgram(p.id)}
+                            >
+                              <ArrowUpRight size={18} />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -1089,6 +1132,22 @@ export default function Home({
                       <Plus size={16} />
                       Add task
                     </button>
+                  )}
+                  {admin && (
+                    <div className="template-actions">
+                      <button
+                        className="secondary"
+                        onClick={() => setEditingProgram(currentProgram)}
+                      >
+                        Edit program
+                      </button>
+                      <button
+                        className="danger"
+                        onClick={() => setDeletingProgram(currentProgram)}
+                      >
+                        Delete program
+                      </button>
+                    </div>
                   )}
                   {admin && (
                     <label>
@@ -1144,19 +1203,11 @@ export default function Home({
                       onChange={(e) => setProjectFilter(e.target.value)}
                     >
                       <option value="all">All projects</option>
-                      {programs
-                        .filter(
-                          (p) =>
-                            admin ||
-                            tasks.some(
-                              (t) => t.programId === p.id && t.owner === userId,
-                            ),
-                        )
-                        .map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.name}
-                          </option>
-                        ))}
+                      {locatedPrograms.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
                     </select>
                   )}
                   <select
@@ -1200,6 +1251,45 @@ export default function Home({
           </footer>
         </main>
       </div>
+      {editingProgram && admin && (
+        <CreateProgram
+          program={editingProgram}
+          templates={store.templates ?? profiles}
+          onClose={() => setEditingProgram(null)}
+          onConfirm={(program) => {
+            setStore(
+              (current) =>
+                current && {
+                  ...current,
+                  programs: current.programs.map((item) =>
+                    item.id === program.id ? program : item,
+                  ),
+                },
+            );
+            setEditingProgram(null);
+            setToast("Program updated");
+          }}
+        />
+      )}
+      {deletingProgram && admin && (
+        <DeleteConfirmation
+          title={`Delete program “${deletingProgram.name}”?`}
+          description={`This removes the program and its ${tasks.filter((task) => task.programId === deletingProgram.id).length} project tasks from this workspace.`}
+          action="Delete program"
+          onCancel={() => setDeletingProgram(null)}
+          onConfirm={() => {
+            const id = deletingProgram.id;
+            setStore((current) =>
+              current ? deleteProgram(current, id) : current,
+            );
+            setDeletingProgram(null);
+            setEditing(null);
+            setAddingTask(false);
+            navigate("All Projects");
+            setToast("Program and its tasks deleted");
+          }}
+        />
+      )}
       {create && admin && (
         <CreateProgram
           templates={store.templates ?? profiles}
@@ -1266,19 +1356,24 @@ export default function Home({
 }
 function CreateProgram({
   templates,
+  program,
   onClose,
   onConfirm,
 }: {
   onClose: () => void;
   onConfirm: (p: Program, t: Task[]) => void;
   templates: Profile[];
+  program?: Program;
 }) {
-  const [name, setName] = useState(""),
-    [type, setType] = useState<ProgramType>("Swim Safely Series"),
-    [city, setCity] = useState(""),
-    [state, setState] = useState("WA"),
-    [start, setStart] = useState(today()),
-    [color, setColor] = useState(""),
+  const [name, setName] = useState(program?.name ?? ""),
+    [type, setType] = useState<ProgramType>(
+      program?.type ?? "Swim Safely Series",
+    ),
+    [city, setCity] = useState(program?.city ?? ""),
+    [region, setRegion] = useState(program?.region ?? ""),
+    [state, setState] = useState(program?.state ?? ""),
+    [start, setStart] = useState(program?.start ?? today()),
+    [color, setColor] = useState(program?.color ?? ""),
     [formError, setFormError] = useState(""),
     [profileId, setProfileId] = useState(
       templates.find((item) => item.type === "Swim Safely Series")?.id ?? "",
@@ -1300,19 +1395,25 @@ function CreateProgram({
         <div className="modal-header">
           <div>
             <div className="eyebrow">
-              {draft
-                ? "STEP 2 OF 2 · REVIEW YOUR PLAN"
-                : "STEP 1 OF 2 · PROGRAM DETAILS"}
+              {program
+                ? "PROGRAM DETAILS"
+                : draft
+                  ? "STEP 2 OF 2 · REVIEW YOUR PLAN"
+                  : "STEP 1 OF 2 · PROGRAM DETAILS"}
             </div>
             <h2 id="create-title">
-              {draft
-                ? "A head start for your program."
-                : "Let’s set up a program."}
+              {program
+                ? "Edit program"
+                : draft
+                  ? "A head start for your program."
+                  : "Let’s set up a program."}
             </h2>
             <p>
-              {draft
-                ? "Adjust owners and deadlines before confirming."
-                : "A few details. A reusable plan. Less manual work."}
+              {program
+                ? "Update the program details. Existing task deadlines stay as scheduled."
+                : draft
+                  ? "Adjust owners and deadlines before confirming."
+                  : "A few details. A reusable plan. Less manual work."}
             </p>
           </div>
           <button
@@ -1332,6 +1433,22 @@ function CreateProgram({
                 setFormError("Enter a valid Day 1 date between 2000 and 2100.");
                 return;
               }
+              const stateValue = state.trim();
+              const fields = {
+                name: name.trim(),
+                type,
+                city: city.trim(),
+                state: /^[a-z]{2}$/i.test(stateValue)
+                  ? stateValue.toUpperCase()
+                  : stateValue,
+                region: region.trim() || undefined,
+                start,
+                color: color || undefined,
+              };
+              if (program) {
+                onConfirm({ ...program, ...fields }, []);
+                return;
+              }
               const template = templates.find(
                 (item) => item.id === profileId && item.type === type,
               );
@@ -1342,15 +1459,10 @@ function CreateProgram({
               setFormError("");
               const p: Program = {
                 id: crypto.randomUUID(),
-                name: name.trim(),
-                type,
-                city: city.trim(),
-                state: state.trim().toUpperCase(),
-                start,
+                ...fields,
                 siteId: crypto.randomUUID(),
                 profileId,
                 templateName: template.name,
-                color: color || undefined,
               };
               setDraft({
                 p,
@@ -1384,12 +1496,19 @@ function CreateProgram({
                   <option>Learn-to-Swim</option>
                 </select>
               </label>
+              <label>
+                Region (optional)
+                <input
+                  value={region}
+                  maxLength={100}
+                  onChange={(e) => setRegion(e.target.value)}
+                />
+              </label>
               <div className="form-row">
                 <label>
                   City
                   <input
-                    required
-                    pattern=".*\S.*"
+                    maxLength={100}
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     placeholder="Seattle"
@@ -1398,9 +1517,7 @@ function CreateProgram({
                 <label>
                   State
                   <input
-                    required
-                    pattern="[A-Za-z]{2}"
-                    maxLength={2}
+                    maxLength={100}
                     value={state}
                     onChange={(e) => setState(e.target.value)}
                     placeholder="WA"
@@ -1417,29 +1534,33 @@ function CreateProgram({
                   value={start}
                   onChange={(e) => setStart(e.target.value)}
                 />
-                <small>
-                  Defaults to today. Choose the actual start date; past template
-                  deadlines will be flagged for review.
-                </small>
+                {!program && (
+                  <small>
+                    Defaults to today. Choose the actual start date; past
+                    template deadlines will be flagged for review.
+                  </small>
+                )}
               </label>
-              <label>
-                Task template
-                <select
-                  value={profileId}
-                  onChange={(e) => setProfileId(e.target.value)}
-                >
-                  {!profileId && (
-                    <option value="">No saved template for this type</option>
-                  )}
-                  {templates
-                    .filter((p) => p.type === type)
-                    .map((p) => (
-                      <option value={p.id} key={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                </select>
-              </label>
+              {!program && (
+                <label>
+                  Task template
+                  <select
+                    value={profileId}
+                    onChange={(e) => setProfileId(e.target.value)}
+                  >
+                    {!profileId && (
+                      <option value="">No saved template for this type</option>
+                    )}
+                    {templates
+                      .filter((p) => p.type === type)
+                      .map((p) => (
+                        <option value={p.id} key={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              )}
               <label>
                 Program card color
                 <select
@@ -1454,21 +1575,29 @@ function CreateProgram({
                 </select>
               </label>
               {formError && <p role="alert">{formError}</p>}
-              <div className="assumption">
-                <Info size={17} />
-                <span>
-                  Sample profiles use illustrative tasks and calendar-day
-                  offsets from Day 1. NMU’s actual templates still need
-                  validation.
-                </span>
-              </div>
+              {!program && (
+                <div className="assumption">
+                  <Info size={17} />
+                  <span>
+                    Sample profiles use illustrative tasks and calendar-day
+                    offsets from Day 1. NMU’s actual templates still need
+                    validation.
+                  </span>
+                </div>
+              )}
             </div>
             <div className="modal-footer">
               <button type="button" className="secondary" onClick={onClose}>
                 Cancel
               </button>
               <button type="submit" className="primary">
-                Generate task plan <ArrowRight size={16} />
+                {program ? (
+                  "Save program"
+                ) : (
+                  <>
+                    Generate task plan <ArrowRight size={16} />
+                  </>
+                )}
               </button>
             </div>
           </form>
