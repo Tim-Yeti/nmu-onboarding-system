@@ -1,5 +1,6 @@
 "use client";
 
+import { demoAttachments } from "@/lib/demo-attachments";
 import { useEffect, useRef, useState } from "react";
 import {
   attachmentAccept,
@@ -22,11 +23,15 @@ async function checked(response: Response) {
 export default function TaskAttachments({
   taskId,
   signedIn,
+  demo,
 }: {
   taskId: string;
   signedIn: boolean;
+  demo: boolean;
 }) {
-  const [files, setFiles] = useState<Attachment[] | null>(null);
+  const [files, setFiles] = useState<
+    (Attachment & { localUrl?: string })[] | null
+  >(null);
   const [loadError, setLoadError] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -35,10 +40,26 @@ export default function TaskAttachments({
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!signedIn) return;
+    if (!signedIn && !demo) return;
     const controller = new AbortController();
-    fetch(endpoint(taskId), { cache: "no-store", signal: controller.signal })
-      .then(checked)
+    const urls: string[] = [];
+    const load = async () => {
+      if (!demo)
+        return checked(
+          await fetch(endpoint(taskId), {
+            cache: "no-store",
+            signal: controller.signal,
+          }),
+        );
+      const saved = await demoAttachments().list(taskId);
+      if (controller.signal.aborted) return [];
+      return saved.map(({ blob, ...file }) => {
+        const localUrl = URL.createObjectURL(blob);
+        urls.push(localUrl);
+        return { ...file, localUrl };
+      });
+    };
+    load()
       .then((result) => {
         if (controller.signal.aborted) return;
         setFiles(result);
@@ -47,14 +68,17 @@ export default function TaskAttachments({
       .catch((reason) => {
         if (!controller.signal.aborted) setLoadError(reason.message);
       });
-    return () => controller.abort();
-  }, [taskId, signedIn, version]);
+    return () => {
+      controller.abort();
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [taskId, signedIn, demo, version]);
 
-  async function change(url: string, options: RequestInit) {
+  async function change(operation: () => Promise<unknown>) {
     setBusy(true);
     setError("");
     try {
-      await checked(await fetch(url, options));
+      await operation();
       setPendingRemoval(null);
       if (input.current) input.current.value = "";
     } catch (reason) {
@@ -72,14 +96,15 @@ export default function TaskAttachments({
   return (
     <section className="task-attachments">
       <h3>File attachments</h3>
-      {!signedIn && (
+      {demo && <p className="muted">Demo files are saved in this browser.</p>}
+      {!signedIn && !demo && (
         <p className="muted">
           Sign in with an authorized Google account to access shared files.
         </p>
       )}
-      {signedIn && loadError && <p role="status">{loadError}</p>}
-      {signedIn && !loadError && files === null && (
-        <p role="status">Loading shared files…</p>
+      {(signedIn || demo) && loadError && <p role="status">{loadError}</p>}
+      {(signedIn || demo) && !loadError && files === null && (
+        <p role="status">Loading files…</p>
       )}
       {files && !loadError && (
         <>
@@ -94,7 +119,9 @@ export default function TaskAttachments({
                   <div className="template-actions">
                     {file.preview && (
                       <a
-                        href={endpoint(taskId, { file: file.id })}
+                        href={
+                          file.localUrl ?? endpoint(taskId, { file: file.id })
+                        }
                         target="_blank"
                         rel="noreferrer"
                       >
@@ -102,7 +129,11 @@ export default function TaskAttachments({
                       </a>
                     )}
                     <a
-                      href={endpoint(taskId, { file: file.id, download: "1" })}
+                      href={
+                        file.localUrl ??
+                        endpoint(taskId, { file: file.id, download: "1" })
+                      }
+                      download={file.localUrl ? file.name : undefined}
                     >
                       Download
                     </a>
@@ -143,8 +174,18 @@ export default function TaskAttachments({
                   className="danger"
                   disabled={busy}
                   onClick={() =>
-                    void change(endpoint(taskId, { file: pendingRemoval.id }), {
-                      method: "DELETE",
+                    void change(async () => {
+                      if (demo)
+                        return demoAttachments().remove(
+                          taskId,
+                          pendingRemoval.id,
+                        );
+                      return checked(
+                        await fetch(
+                          endpoint(taskId, { file: pendingRemoval.id }),
+                          { method: "DELETE" },
+                        ),
+                      );
                     })
                   }
                 >
@@ -177,9 +218,14 @@ export default function TaskAttachments({
                     setError("Files must be 4 MiB or smaller.");
                     return;
                   }
-                  void change(endpoint(taskId, { name: file.name }), {
-                    method: "POST",
-                    body: file,
+                  void change(async () => {
+                    if (demo) return demoAttachments().upload(taskId, file);
+                    return checked(
+                      await fetch(endpoint(taskId, { name: file.name }), {
+                        method: "POST",
+                        body: file,
+                      }),
+                    );
                   });
                 }}
               >
@@ -192,7 +238,7 @@ export default function TaskAttachments({
           )}
         </>
       )}
-      {busy && <p role="status">Updating shared files…</p>}
+      {busy && <p role="status">Updating files…</p>}
       {error && <p role="alert">{error}</p>}
     </section>
   );

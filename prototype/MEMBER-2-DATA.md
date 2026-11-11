@@ -35,3 +35,5 @@ The attachment API has tests with a simulated Airtable service, including separa
 Program records can include an optional Region alongside State and City. Keep legacy blank locations and derive filter choices from the saved records. Program edits preserve the original template reference, task IDs and deadlines, including when Day 1 changes. Template deletion only removes the saved template. Program deletion removes its local tasks and activity and clears references to those tasks from surviving dependencies.
 
 When integrating shared program deletion, apply the equivalent cleanup on the server, including the linked attachment records for deleted tasks. Local program deletion does not mutate shared Airtable records.
+
+The public `/demo` stores test files in a separate IndexedDB database in the current browser. File bytes stay there across reloads. The UI creates temporary browser URLs from those bytes for opening and downloading. Reset Demo Data clears this database. The public demo has no attachment upload route. The signed-in workspace continues using the authenticated Airtable route above.

@@ -10,6 +10,7 @@ import {
   type LocationFilters,
 } from "@/lib/program-management";
 import TaskAttachments from "./task-attachments";
+import { demoAttachments } from "@/lib/demo-attachments";
 import { browserWorkspaceData } from "@/lib/workspace-data";
 import { resourceUrls, saveTemplate, updateCompletion } from "@/lib/member2";
 import {
@@ -75,9 +76,11 @@ function Badge({ task }: { task: Task }) {
 export default function Home({
   storageKey = KEY,
   signedIn = false,
+  demo = false,
 }: {
   storageKey?: string;
   signedIn?: boolean;
+  demo?: boolean;
 }) {
   const [store, setStore] = useState<Store | null>(null),
     [userId, setUserId] = useState("alex"),
@@ -465,6 +468,14 @@ export default function Home({
                   "Reset all browser-local demo changes and restore the sample programs?",
                 )
               ) {
+                if (demo)
+                  void demoAttachments()
+                    .clear()
+                    .catch(() => {
+                      setStorageWarning(
+                        "Demo files could not be cleared from browser storage.",
+                      );
+                    });
                 setStore(initialStore());
                 navigate("Dashboard");
                 setToast("Sample workspace restored");
@@ -1325,6 +1336,7 @@ export default function Home({
         <TaskDialog
           key={editTask.id}
           signedIn={signedIn}
+          demo={demo}
           task={editTask}
           tasks={tasks}
           program={programs.find((p) => p.id === editTask.programId)!}
@@ -1762,6 +1774,7 @@ type TaskChanges = Pick<Task, "status" | "notes" | "resourceUrls"> & {
 
 function TaskDialog({
   signedIn,
+  demo,
   task,
   tasks,
   program,
@@ -1771,6 +1784,7 @@ function TaskDialog({
   onDelete,
 }: {
   signedIn: boolean;
+  demo: boolean;
   task: Task;
   tasks: Task[];
   program: Program;
@@ -1980,7 +1994,7 @@ function TaskDialog({
                 ))}
               </ul>
             )}
-            <TaskAttachments taskId={task.id} signedIn={signedIn} />
+            <TaskAttachments taskId={task.id} signedIn={signedIn} demo={demo} />
             {error && <p role="alert">{error}</p>}
             <label>
               Status

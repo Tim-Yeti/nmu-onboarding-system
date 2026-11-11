@@ -8,7 +8,7 @@ export default function Demo() {
           Sign in with Google
         </a>
       </header>
-      <Workspace />
+      <Workspace demo />
     </>
   );
 }
