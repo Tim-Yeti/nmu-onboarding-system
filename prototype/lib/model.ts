@@ -32,6 +32,7 @@ export type Program = {
   start: string;
   siteId: string;
   profileId: string;
+  templateName?: string;
   color?: string;
 };
 export type Task = {
@@ -49,6 +50,8 @@ export type Task = {
   dependencies: string[];
   completedBy?: string;
   completedAt?: string;
+  instructor?: { name: string };
+  resourceUrls?: string[];
 };
 export type Activity = {
   id: string;
@@ -65,6 +68,7 @@ export type Reminder = {
 };
 export type Store = {
   reminders?: Reminder[];
+  templates?: Profile[];
   version: 1;
   programs: Program[];
   tasks: Task[];
@@ -273,7 +277,7 @@ export function generateTasks(p: Program, profile: Profile): Task[] {
       programId: p.id,
       stepId: s.id,
       name: s.name,
-      description: s.description || taskDescriptions[s.id],
+      description: s.description ?? taskDescriptions[s.id],
       role: s.role,
       owner: matches.length === 1 ? matches[0].id : "",
       due: addDays(p.start, s.offset),
@@ -354,6 +358,10 @@ export function initialStore(): Store {
   );
   return {
     version: 1,
+    templates: profiles.map((profile) => ({
+      ...profile,
+      steps: profile.steps.map((step) => ({ ...step })),
+    })),
     programs,
     tasks,
     activity: [

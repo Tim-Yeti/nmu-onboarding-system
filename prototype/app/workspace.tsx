@@ -1,5 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
+import Templates from "./templates";
+import { browserWorkspaceData } from "@/lib/workspace-data";
+import { resourceUrls, saveTemplate, updateCompletion } from "@/lib/member2";
 import {
   LayoutDashboard,
   Layers,
@@ -23,7 +26,6 @@ import {
 import {
   users,
   profiles,
-  taskDescriptions,
   validProgramStart,
   programColor,
   createCustomTask,
@@ -35,6 +37,7 @@ import {
   today,
   addDays,
   type Store,
+  type Profile,
   type Program,
   type Task,
   type Status,
@@ -79,26 +82,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
     admin = user.access === "Administrator";
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(storageKey);
-      const saved = raw ? JSON.parse(raw) : null;
-      if (
-        saved?.version === 1 &&
-        Array.isArray(saved.tasks) &&
-        Array.isArray(saved.programs) &&
-        Array.isArray(saved.activity)
-      )
-        setStore({
-          ...saved,
-          tasks: saved.tasks.map((t: Task) => ({
-            ...t,
-            status: (t.status as string) === "Completed" ? "Done" : t.status,
-            description:
-              t.description ||
-              taskDescriptions[t.stepId] ||
-              "Review the task requirements and record progress or questions in the notes.",
-          })),
-        });
-      else setStore(initialStore());
+      setStore(browserWorkspaceData(localStorage, storageKey).load());
     } catch {
       setStore(initialStore());
       setStorageWarning(
@@ -109,7 +93,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
   useEffect(() => {
     if (store)
       try {
-        localStorage.setItem(storageKey, JSON.stringify(store));
+        browserWorkspaceData(localStorage, storageKey).save(store);
       } catch {
         setToast("");
         setStorageWarning(
@@ -205,13 +189,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
   }
 
   function deleteTask(id: string) {
-    if (
-      !admin ||
-      !confirm(
-        "Delete this task? It will also be removed from other tasks’ prerequisites. This cannot be undone.",
-      )
-    )
-      return;
+    if (!admin) return;
     setStore((s) =>
       s
         ? {
@@ -234,12 +212,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
   }
   const currentProgram = programs.find((p) => p.id === selected),
     editTask = tasks.find((t) => t.id === editing);
-  function updateTask(
-    id: string,
-    status: Status,
-    notes: string,
-    owner?: string,
-  ) {
+  function updateTask(id: string, changes: TaskChanges) {
     setStore((s) => {
       if (!s) return s;
       const task = s.tasks.find((t) => t.id === id);
@@ -251,18 +224,10 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
           t.id !== id
             ? t
             : {
-                ...t,
-                status,
-                notes,
-                owner: admin && owner !== undefined ? owner : t.owner,
-                completedBy:
-                  status === "Done"
-                    ? t.status === "Done"
-                      ? t.completedBy
-                      : userId
-                    : undefined,
-                completedAt:
-                  status === "Done" ? t.completedAt || at : undefined,
+                ...updateCompletion(t, changes.status, userId, at),
+                notes: changes.notes,
+                resourceUrls: changes.resourceUrls,
+                ...(admin ? changes.details : {}),
               },
         ),
         activity: [
@@ -320,6 +285,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
             <tr>
               <th>Task / program</th>
               <th>Owner</th>
+              {currentProgram && <th>Instructor</th>}
               <th>Due date</th>
               <th>Status</th>
               <th />
@@ -354,6 +320,11 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                       <span className="unassigned">Unassigned</span>
                     )}
                   </td>
+                  {currentProgram && (
+                    <td className="instructor-cell">
+                      {t.instructor?.name || "—"}
+                    </td>
+                  )}
                   <td className={overdue(t) ? "overdue-text" : ""}>
                     {dateLabel(t.due)}
                     <small>{new Date(t.due + "T12:00:00").getFullYear()}</small>
@@ -409,6 +380,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
             { name: "Dashboard", icon: LayoutDashboard },
             { name: "All Projects", icon: Layers },
             { name: "My Tasks", icon: CheckSquare },
+            { name: "Templates", icon: Layers },
           ]
             .filter(
               (n) =>
@@ -535,9 +507,11 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                         ? "Team tasks"
                         : page === "Needs attention"
                           ? "Needs attention"
-                          : admin
-                            ? "All projects"
-                            : "My programs"}
+                          : page === "Templates"
+                            ? "Templates"
+                            : admin
+                              ? "All projects"
+                              : "My programs"}
               </h1>
               <p>
                 {currentProgram
@@ -552,7 +526,9 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                         ? "Overdue and unassigned work across programs."
                         : page === "Team Tasks"
                           ? "Manage tasks across all programs."
-                          : "A shared view of every program, from preparation to follow-up."}
+                          : page === "Templates"
+                            ? "Manage reusable program task plans."
+                            : "A shared view of every program, from preparation to follow-up."}
               </p>
             </div>
             {admin && (
@@ -562,7 +538,17 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
               </button>
             )}
           </div>
-          {page === "Dashboard" && !selected ? (
+          {page === "Templates" && admin ? (
+            <Templates
+              templates={store.templates ?? profiles}
+              onSave={(template) => {
+                setStore((current) =>
+                  current ? saveTemplate(current, template) : current,
+                );
+                setToast("Template saved");
+              }}
+            />
+          ) : page === "Dashboard" && !selected ? (
             <>
               <div className="home-filter">
                 <label htmlFor="home-program">Program</label>
@@ -1084,10 +1070,9 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                     ← All projects
                   </button>
                   <span>
-                    {
+                    {currentProgram.templateName ??
                       profiles.find((f) => f.id === currentProgram.profileId)
-                        ?.name
-                    }
+                        ?.name}
                   </span>
                   {admin && (
                     <button
@@ -1210,6 +1195,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
       </div>
       {create && admin && (
         <CreateProgram
+          templates={store.templates ?? profiles}
           onClose={() => setCreate(false)}
           onConfirm={(p, generated) => {
             setStore((s) =>
@@ -1271,11 +1257,13 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
   );
 }
 function CreateProgram({
+  templates,
   onClose,
   onConfirm,
 }: {
   onClose: () => void;
   onConfirm: (p: Program, t: Task[]) => void;
+  templates: Profile[];
 }) {
   const [name, setName] = useState(""),
     [type, setType] = useState<ProgramType>("Swim Safely Series"),
@@ -1284,7 +1272,9 @@ function CreateProgram({
     [start, setStart] = useState(today()),
     [color, setColor] = useState(""),
     [formError, setFormError] = useState(""),
-    [profileId, setProfileId] = useState("college"),
+    [profileId, setProfileId] = useState(
+      templates.find((item) => item.type === "Swim Safely Series")?.id ?? "",
+    ),
     [draft, setDraft] = useState<{ p: Program; t: Task[] } | null>(null);
   return (
     <div
@@ -1334,6 +1324,13 @@ function CreateProgram({
                 setFormError("Enter a valid Day 1 date between 2000 and 2100.");
                 return;
               }
+              const template = templates.find(
+                (item) => item.id === profileId && item.type === type,
+              );
+              if (!template) {
+                setFormError("Choose a saved template for this program type.");
+                return;
+              }
               setFormError("");
               const p: Program = {
                 id: crypto.randomUUID(),
@@ -1344,14 +1341,12 @@ function CreateProgram({
                 start,
                 siteId: crypto.randomUUID(),
                 profileId,
+                templateName: template.name,
                 color: color || undefined,
               };
               setDraft({
                 p,
-                t: generateTasks(
-                  p,
-                  profiles.find((f) => f.id === profileId)!,
-                ),
+                t: generateTasks(p, template),
               });
             }}
           >
@@ -1374,7 +1369,7 @@ function CreateProgram({
                   onChange={(e) => {
                     const v = e.target.value as ProgramType;
                     setType(v);
-                    setProfileId(profiles.find((p) => p.type === v)!.id);
+                    setProfileId(templates.find((p) => p.type === v)?.id ?? "");
                   }}
                 >
                   <option>Swim Safely Series</option>
@@ -1420,12 +1415,15 @@ function CreateProgram({
                 </small>
               </label>
               <label>
-                Site / task profile
+                Task template
                 <select
                   value={profileId}
                   onChange={(e) => setProfileId(e.target.value)}
                 >
-                  {profiles
+                  {!profileId && (
+                    <option value="">No saved template for this type</option>
+                  )}
+                  {templates
                     .filter((p) => p.type === type)
                     .map((p) => (
                       <option value={p.id} key={p.id}>
@@ -1618,6 +1616,13 @@ function CreateProgram({
     </div>
   );
 }
+type TaskChanges = Pick<Task, "status" | "notes" | "resourceUrls"> & {
+  details?: Pick<
+    Task,
+    "name" | "description" | "due" | "owner" | "role" | "phase" | "instructor"
+  >;
+};
+
 function TaskDialog({
   task,
   tasks,
@@ -1632,12 +1637,21 @@ function TaskDialog({
   program: Program;
   admin: boolean;
   onClose: () => void;
-  onSave: (id: string, s: Status, n: string, o?: string) => void;
+  onSave: (id: string, changes: TaskChanges) => void;
   onDelete: (id: string) => void;
 }) {
   const [status, setStatus] = useState(task.status),
     [notes, setNotes] = useState(task.notes),
     [owner, setOwner] = useState(task.owner);
+  const [name, setName] = useState(task.name);
+  const [description, setDescription] = useState(task.description ?? "");
+  const [due, setDue] = useState(task.due);
+  const [instructor, setInstructor] = useState(task.instructor?.name ?? "");
+  const [role, setRole] = useState(task.role);
+  const [phase, setPhase] = useState(task.phase);
+  const [links, setLinks] = useState((task.resourceUrls ?? []).join("\n"));
+  const [error, setError] = useState("");
+  const [confirmDelete, setConfirmDelete] = useState(false);
   return (
     <div
       className="overlay"
@@ -1668,7 +1682,36 @@ function TaskDialog({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            onSave(task.id, status, notes, owner);
+            if (confirmDelete) return;
+            if (admin && (!name.trim() || !validProgramStart(due))) {
+              setError("Enter a task title and valid deadline.");
+              return;
+            }
+            try {
+              const urls = resourceUrls(links);
+              onSave(task.id, {
+                status,
+                notes,
+                resourceUrls: urls,
+                details: admin
+                  ? {
+                      name: name.trim(),
+                      description: description.trim(),
+                      due,
+                      owner,
+                      role: role.trim(),
+                      phase,
+                      instructor: instructor.trim()
+                        ? { name: instructor.trim() }
+                        : undefined,
+                    }
+                  : undefined,
+              });
+            } catch (err) {
+              setError(
+                err instanceof Error ? err.message : "Check the resource URLs.",
+              );
+            }
           }}
         >
           <div className="form-body">
@@ -1704,15 +1747,101 @@ function TaskDialog({
                 </select>
               </label>
             )}
-            <section className="task-description">
-              <h3>What to do</h3>
-              <p>
-                {task.description ||
-                  taskDescriptions[task.stepId] ||
-                  "Review the task requirements and use notes to record progress and questions."}
-              </p>
-              <small>Illustrative instructions for sponsor feedback.</small>
-            </section>
+            {admin ? (
+              <>
+                <label>
+                  Task title
+                  <input
+                    required
+                    maxLength={160}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                  />
+                </label>
+                <label>
+                  What to do
+                  <textarea
+                    rows={3}
+                    maxLength={4000}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                  />
+                </label>
+                <label>
+                  Deadline
+                  <input
+                    required
+                    type="date"
+                    value={due}
+                    onChange={(e) => setDue(e.target.value)}
+                  />
+                </label>
+                <label>
+                  Assigned role
+                  <input
+                    maxLength={100}
+                    value={role}
+                    onChange={(e) => setRole(e.target.value)}
+                  />
+                </label>
+                <label>
+                  Phase
+                  <select
+                    value={phase}
+                    onChange={(e) => setPhase(e.target.value)}
+                  >
+                    {["Before program", "During program", "After program"].map(
+                      (item) => (
+                        <option key={item}>{item}</option>
+                      ),
+                    )}
+                  </select>
+                </label>
+                <label>
+                  Instructor name
+                  <input
+                    maxLength={160}
+                    value={instructor}
+                    onChange={(e) => setInstructor(e.target.value)}
+                  />
+                </label>
+              </>
+            ) : (
+              <section className="task-description">
+                <h3>What to do</h3>
+                <p>
+                  {task.description ||
+                    "Review the task requirements and record progress in the notes."}
+                </p>
+                {task.instructor && <p>Instructor: {task.instructor.name}</p>}
+              </section>
+            )}
+            <label>
+              Resource links
+              <textarea
+                rows={3}
+                value={links}
+                maxLength={12000}
+                onChange={(e) => setLinks(e.target.value)}
+                placeholder="https://example.com/resource"
+              />
+              <small>
+                Enter one HTTP or HTTPS URL per line. Remove a line to delete
+                its link.
+              </small>
+            </label>
+            {!!task.resourceUrls?.length && (
+              <ul className="task-resource-list">
+                {task.resourceUrls.map((url) => (
+                  <li key={url}>
+                    <a href={url} target="_blank" rel="noreferrer">
+                      {url}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {error && <p role="alert">{error}</p>}
             <label>
               Status
               <select
@@ -1764,27 +1893,58 @@ function TaskDialog({
                 Completed by{" "}
                 {users.find((u) => u.id === task.completedBy)?.name}{" "}
                 {task.completedAt &&
-                  `on ${new Date(task.completedAt).toLocaleDateString()}`}
+                  `on ${new Date(task.completedAt).toLocaleString()}`}
               </p>
             )}
           </div>
-          <div className="modal-footer">
-            <button type="button" className="secondary" onClick={onClose}>
-              Cancel
-            </button>
-            <button className="primary" type="submit">
-              Save changes
-            </button>
-            {admin && (
-              <button
-                type="button"
-                className="danger"
-                onClick={() => onDelete(task.id)}
-              >
-                Delete task
+          {confirmDelete ? (
+            <div
+              className="form-body"
+              role="alertdialog"
+              aria-labelledby="delete-task-title"
+            >
+              <h3 id="delete-task-title">Delete {task.name}?</h3>
+              <p>
+                This removes the task and its prerequisite references from this
+                project.
+              </p>
+              <div className="template-actions">
+                <button
+                  type="button"
+                  className="secondary"
+                  autoFocus
+                  onClick={() => setConfirmDelete(false)}
+                >
+                  Keep task
+                </button>
+                <button
+                  type="button"
+                  className="danger"
+                  onClick={() => onDelete(task.id)}
+                >
+                  Confirm deletion
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="modal-footer">
+              <button type="button" className="secondary" onClick={onClose}>
+                Cancel
               </button>
-            )}
-          </div>
+              <button className="primary" type="submit">
+                Save changes
+              </button>
+              {admin && (
+                <button
+                  type="button"
+                  className="danger"
+                  onClick={() => setConfirmDelete(true)}
+                >
+                  Delete task
+                </button>
+              )}
+            </div>
+          )}
         </form>
       </section>
     </div>
