@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Templates from "./templates";
+import TaskAttachments from "./task-attachments";
 import { browserWorkspaceData } from "@/lib/workspace-data";
 import { resourceUrls, saveTemplate, updateCompletion } from "@/lib/member2";
 import {
@@ -63,7 +64,13 @@ function Badge({ task }: { task: Task }) {
     </span>
   );
 }
-export default function Home({ storageKey = KEY }: { storageKey?: string }) {
+export default function Home({
+  storageKey = KEY,
+  signedIn = false,
+}: {
+  storageKey?: string;
+  signedIn?: boolean;
+}) {
   const [store, setStore] = useState<Store | null>(null),
     [userId, setUserId] = useState("alex"),
     [page, setPage] = useState("Dashboard"),
@@ -1227,6 +1234,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
       {editTask && (admin || editTask.owner === userId) && (
         <TaskDialog
           key={editTask.id}
+          signedIn={signedIn}
           task={editTask}
           tasks={tasks}
           program={programs.find((p) => p.id === editTask.programId)!}
@@ -1624,6 +1632,7 @@ type TaskChanges = Pick<Task, "status" | "notes" | "resourceUrls"> & {
 };
 
 function TaskDialog({
+  signedIn,
   task,
   tasks,
   program,
@@ -1632,6 +1641,7 @@ function TaskDialog({
   onSave,
   onDelete,
 }: {
+  signedIn: boolean;
   task: Task;
   tasks: Task[];
   program: Program;
@@ -1841,6 +1851,7 @@ function TaskDialog({
                 ))}
               </ul>
             )}
+            <TaskAttachments taskId={task.id} signedIn={signedIn} />
             {error && <p role="alert">{error}</p>}
             <label>
               Status

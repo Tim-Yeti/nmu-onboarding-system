@@ -69,6 +69,7 @@ export default async function Page({
         </form>
       </header>
       <Workspace
+        signedIn
         key={session.user.email}
         storageKey={`nmu-account-v1:${session.user.email}`}
       />

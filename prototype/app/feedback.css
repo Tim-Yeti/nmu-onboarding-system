@@ -22,3 +22,11 @@
 .instructor-cell { min-width: 100px; overflow-wrap: anywhere; }
 .task-resource-list { padding-inline-start: 20px; overflow-wrap: anywhere; }
 .task-resource-list a { text-decoration: underline; color: #28347e; }
+
+.task-attachments { border-top: 1px solid #dce5df; padding-top: 12px; display: grid; gap: 8px; }
+.task-attachments ul { display: grid; gap: 8px; padding: 0; list-style: none; }
+.task-attachments li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+.task-attachments li small { display: block; }
+.task-attachments a { text-decoration: underline; color: #28347e; align-self: center; }
+.task-attachments input { max-width: 100%; }
+.task-attachments .template-actions { align-items: center; }
