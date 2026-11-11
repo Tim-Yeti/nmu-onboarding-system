@@ -28,7 +28,7 @@
 .task-attachments li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; overflow-wrap: anywhere; }
 .task-attachments li small { display: block; }
 .task-attachments a { text-decoration: underline; color: #28347e; align-self: center; }
-.task-attachments input { max-width: 100%; }
+.attachment-selection { overflow-wrap: anywhere; min-width: 0; }
 .task-attachments .template-actions { align-items: center; }
 
 .template-step summary { cursor: pointer; font-weight: 600; overflow-wrap: anywhere; }

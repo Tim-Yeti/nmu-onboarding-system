@@ -1,7 +1,7 @@
 "use client";
 
 import { demoAttachments } from "@/lib/demo-attachments";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   attachmentAccept,
   MAX_ATTACHMENT_BYTES,
@@ -38,6 +38,8 @@ export default function TaskAttachments({
   const [pendingRemoval, setPendingRemoval] = useState<Attachment | null>(null);
   const [version, setVersion] = useState(0);
   const input = useRef<HTMLInputElement>(null);
+  const selectionId = useId();
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   useEffect(() => {
     if (!signedIn && !demo) return;
@@ -80,6 +82,7 @@ export default function TaskAttachments({
     try {
       await operation();
       setPendingRemoval(null);
+      setSelectedFile(null);
       if (input.current) input.current.value = "";
     } catch (reason) {
       setError(
@@ -195,21 +198,39 @@ export default function TaskAttachments({
             </div>
           ) : (
             <div className="template-actions">
-              <label>
+              <input
+                ref={input}
+                type="file"
+                accept={attachmentAccept}
+                hidden
+                disabled={busy}
+                onChange={(event) => {
+                  setSelectedFile(event.currentTarget.files?.[0] ?? null);
+                  setError("");
+                }}
+              />
+              <button
+                type="button"
+                className="secondary"
+                aria-describedby={selectionId}
+                disabled={busy}
+                onClick={() => input.current?.click()}
+              >
                 Choose file
-                <input
-                  ref={input}
-                  type="file"
-                  accept={attachmentAccept}
-                  disabled={busy}
-                />
-              </label>
+              </button>
+              <span
+                id={selectionId}
+                className="attachment-selection muted"
+                role="status"
+              >
+                {selectedFile?.name ?? "No file selected"}
+              </span>
               <button
                 type="button"
                 className="secondary"
                 disabled={busy}
                 onClick={() => {
-                  const file = input.current?.files?.[0];
+                  const file = selectedFile;
                   if (!file || !file.size) {
                     setError("Choose a nonempty file first.");
                     return;
