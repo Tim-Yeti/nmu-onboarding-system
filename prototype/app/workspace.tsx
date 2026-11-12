@@ -1110,14 +1110,22 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                             .filter((t) => t.status !== "Done")
                             .sort((a, b) => a.due.localeCompare(b.due))[0];
                         return (
-                          <tr key={p.id}>
+                          <tr
+                            key={p.id}
+                            className="project-row"
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`View ${p.name}`}
+                            onClick={() => openProgram(p.id)}
+                            onKeyDown={(event) => {
+                              if (event.key === "Enter" || event.key === " ") {
+                                event.preventDefault();
+                                openProgram(p.id);
+                              }
+                            }}
+                          >
                             <td>
-                              <button
-                                className="task-title"
-                                onClick={() => openProgram(p.id)}
-                              >
-                                {p.name}
-                              </button>
+                              <span className="task-title">{p.name}</span>
                               <small>{p.type}</small>
                               {p.archivedAt && <small>Archived</small>}
                             </td>
@@ -1154,13 +1162,9 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                               </>
                             )}
                             <td>
-                              <button
-                                className="icon-button"
-                                aria-label={`View ${p.name}`}
-                                onClick={() => openProgram(p.id)}
-                              >
+                              <span className="icon-button" aria-hidden="true">
                                 <ArrowUpRight size={18} />
-                              </button>
+                              </span>
                             </td>
                           </tr>
                         );
