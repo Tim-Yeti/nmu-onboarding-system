@@ -52,7 +52,11 @@ import {
   taskEntries,
   type TaskFilters,
 } from "@/lib/workspace";
-import { archiveProgram, editTask as applyTaskEdit } from "@/lib/history";
+import {
+  archiveProgram,
+  completionMetrics,
+  editTask as applyTaskEdit,
+} from "@/lib/history";
 const KEY = "nmu-feedback-v2";
 function Badge({ task }: { task: Task }) {
   return (
@@ -1056,19 +1060,21 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                     onChange={(e) => setQuery(e.target.value)}
                   />
                 </label>
-                <label>
-                  Programs{" "}
-                  <select
-                    aria-label="Filter programs"
-                    value={
-                      filter === "Active programs" ? filter : "All programs"
-                    }
-                    onChange={(e) => setFilter(e.target.value)}
-                  >
-                    <option>All programs</option>
-                    <option>Active programs</option>
-                  </select>
-                </label>
+                {page === "All Projects" && (
+                  <label>
+                    Programs{" "}
+                    <select
+                      aria-label="Filter programs"
+                      value={
+                        filter === "Active programs" ? filter : "All programs"
+                      }
+                      onChange={(e) => setFilter(e.target.value)}
+                    >
+                      <option>All programs</option>
+                      <option>Active programs</option>
+                    </select>
+                  </label>
+                )}
               </div>
               <div className="table-scroll">
                 <table>
@@ -1077,14 +1083,25 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                       <th>Program</th>
                       <th>Location</th>
                       <th>Day 1</th>
-                      <th>Task progress</th>
-                      <th>Next deadline</th>
+                      {page === "Archive History" ? (
+                        <>
+                          <th>Completion at archive</th>
+                          <th>Verified on time</th>
+                          <th>Archived</th>
+                        </>
+                      ) : (
+                        <>
+                          <th>Task progress</th>
+                          <th>Next deadline</th>
+                        </>
+                      )}
                       <th />
                     </tr>
                   </thead>
                   <tbody>
                     {visiblePrograms.map((p) => {
                         const list = allTasks.filter((t) => t.programId === p.id),
+                          metrics = completionMetrics(list),
                           next = list
                             .filter((t) => t.status !== "Done")
                             .sort((a, b) => a.due.localeCompare(b.due))[0];
@@ -1106,25 +1123,32 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                             <td>
                               {dateLabel(p.start)}
                             </td>
-                            <td>
-                              <div className="mini-progress">
-                                <div className="progress-track">
-                                  <div
-                                    style={{ width: `${progress(list)}%` }}
-                                  />
-                                </div>
-                                <span>{progress(list)}%</span>
-                              </div>
-                              <small>
-                                {list.filter((t) => t.status === "Done").length}{" "}
-                                / {list.length} complete
-                              </small>
-                            </td>
-                            <td>
-                              {next
-                                ? dateLabel(next.due)
-                                : "All tasks completed"}
-                            </td>
+                            {page === "Archive History" ? (
+                              <>
+                                <td className="archive-metric">
+                                  <strong>{metrics.completion}%</strong>
+                                  <small>{metrics.done} / {metrics.total} tasks</small>
+                                </td>
+                                <td className="archive-metric">
+                                  <strong>{metrics.onTimeRate === null ? "—" : `${metrics.onTimeRate}%`}</strong>
+                                  <small>{metrics.onTime} / {metrics.known} verified · {metrics.unknown} unavailable</small>
+                                </td>
+                                <td>{p.archivedAt ? new Date(p.archivedAt).toLocaleDateString() : "—"}</td>
+                              </>
+                            ) : (
+                              <>
+                                <td>
+                                  <div className="mini-progress">
+                                    <div className="progress-track">
+                                      <div style={{ width: `${progress(list)}%` }} />
+                                    </div>
+                                    <span>{progress(list)}%</span>
+                                  </div>
+                                  <small>{metrics.done} / {metrics.total} complete</small>
+                                </td>
+                                <td>{next ? dateLabel(next.due) : "All tasks completed"}</td>
+                              </>
+                            )}
                             <td>
                               <button
                                 className="icon-button"
@@ -1268,21 +1292,23 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                     programs={taskPrograms}
                     admin={admin}
                     count={visibleTasks.length}
+                    actions={
+                      page === "My Tasks" ? (
+                        <div className="view-toggle compact" aria-label="Task view">
+                          {(["List", "Calendar"] as const).map((view) => (
+                            <button
+                              key={view}
+                              className="secondary"
+                              aria-pressed={taskView === view}
+                              onClick={() => setTaskView(view)}
+                            >
+                              {view}
+                            </button>
+                          ))}
+                        </div>
+                      ) : undefined
+                    }
                   />
-                  {page === "My Tasks" && (
-                    <div className="view-toggle" aria-label="Task view">
-                      {(["List", "Calendar"] as const).map((view) => (
-                        <button
-                          key={view}
-                          className="secondary"
-                          aria-pressed={taskView === view}
-                          onClick={() => setTaskView(view)}
-                        >
-                          {view}
-                        </button>
-                      ))}
-                    </div>
-                  )}
                   {page === "My Tasks" && taskView === "Calendar" ? (
                     <MonthCalendar
                       entries={taskEntries(visibleTasks, allPrograms)}

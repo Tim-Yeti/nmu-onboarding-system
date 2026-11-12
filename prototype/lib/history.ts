@@ -29,5 +29,6 @@ export function persistStore(next:Store,storage:Pick<Storage,'setItem'>):Store{s
 export function completionMetrics(tasks:Task[]){
  const done=tasks.filter(t=>t.status==='Done');let onTime=0,known=0;
  for(const t of done){const date=t.completedOn||localDay(t.completedAt||'');const deadline=t.completedDeadline??t.due;if(!t.completedAt||!Number.isFinite(Date.parse(t.completedAt))||!isDate(date)||!isDate(deadline))continue;known++;if(date<=deadline)onTime++;}
- return {total:tasks.length,done:done.length,completion:tasks.length?Math.round(done.length/tasks.length*100):0,onTime,unknown:done.length-known,onTimeRate:done.length?Math.round(onTime/done.length*100):null};
+ const unknown=done.length-known;
+ return {total:tasks.length,done:done.length,completion:tasks.length?Math.round(done.length/tasks.length*100):0,onTime,known,late:known-onTime,unknown,onTimeRate:known?Math.round(onTime/known*100):null,coverageRate:done.length?Math.round(known/done.length*100):null};
 }

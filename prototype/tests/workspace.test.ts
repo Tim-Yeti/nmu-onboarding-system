@@ -70,7 +70,7 @@ test('atomic local persistence rejects failures; archive retains every task and 
 test('completion metrics never count missing completion timestamps as on time',()=>{
  const done=(extra:Partial<Task>):Task=>({...tasks[0],status:'Done',...extra});
  const m=completionMetrics([done({completedAt:'2026-12-01T12:00:00Z',completedOn:'2026-12-01'}),done({completedAt:'2026-12-02T12:00:00Z',completedOn:'2026-12-02'}),done({}),done({due:'',completedAt:'2026-12-01T12:00:00Z'}),tasks[1]]);
- assert.deepEqual(m,{total:5,done:4,completion:80,onTime:1,unknown:2,onTimeRate:25});
+ assert.deepEqual(m,{total:5,done:4,completion:80,onTime:1,known:2,late:1,unknown:2,onTimeRate:50,coverageRate:50});
  assert.equal(completionMetrics([]).onTimeRate,null);
  assert.equal(completionMetrics([done({completedAt:'invalid'})]).onTime,0);
 });

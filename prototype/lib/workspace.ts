@@ -29,6 +29,16 @@ export function filterTasks(tasks:Task[],programs:Program[],f:TaskFilters,owner?
   return location||(a.due||'9999-12-31').localeCompare(b.due||'9999-12-31')||a.id.localeCompare(b.id);
  });
 }
-export type CalendarEntry={id:string;date:string;title:string;detail:string};
-export function taskEntries(tasks:Task[],programs:Program[]):CalendarEntry[]{const byId=new Map(programs.map(p=>[p.id,p]));return tasks.map(t=>({id:t.id,date:t.due||'',title:t.name,detail:`${byId.get(t.programId)?.name||'Unknown program'} · ${t.status}`}));}
-export function programEntries(programs:Program[]):CalendarEntry[]{return programs.map(p=>({id:p.id,date:p.start,title:p.name,detail:[p.city,p.state].filter(Boolean).join(', ')}));}
+export type CalendarEntry={id:string;date:string;title:string;detail:string;background:string;accent:string};
+const calendarPalette=[
+ {background:'#e6f3f8',accent:'#247b9a'},
+ {background:'#eeeafb',accent:'#6555a5'},
+ {background:'#e5f3ec',accent:'#367d5c'},
+ {background:'#faeedf',accent:'#a96325'},
+ {background:'#f8e8ee',accent:'#a84e70'},
+ {background:'#e8eef9',accent:'#456ba8'},
+];
+function paletteFor(id:string){let hash=0;for(const char of id)hash=(hash*31+char.charCodeAt(0))>>>0;return calendarPalette[hash%calendarPalette.length];}
+function programCalendarColor(program:Program|undefined){const fallback=paletteFor(program?.id||'unknown');return {background:program?.color||fallback.background,accent:fallback.accent};}
+export function taskEntries(tasks:Task[],programs:Program[]):CalendarEntry[]{const byId=new Map(programs.map(p=>[p.id,p]));return tasks.map(t=>{const program=byId.get(t.programId),color=programCalendarColor(program);return {id:t.id,date:t.due||'',title:t.name,detail:`${program?.name||'Unknown program'} · ${t.status}`,...color};});}
+export function programEntries(programs:Program[]):CalendarEntry[]{return programs.map(p=>({id:p.id,date:p.start,title:p.name,detail:[p.city,p.state].filter(Boolean).join(', '),...programCalendarColor(p)}));}

@@ -57,11 +57,11 @@ Validation: `npm test`, `npm run build`, then `npm run test:auth`. OAuth end-to-
 
 ## November 11: Angela — Calendar, Sorting & Archive History
 
-- My Tasks: List / Calendar uses one filtered task collection, always restricted to the selected demo user's assignments. Calendar displays deadlines and a separate undated section. Previous/next month and Today never change filters.
-- Cross-project task views: AND-combined search, task status, geographic State, dependent City, Program ID and inclusive deadline range. Either endpoint is optional; date ranges exclude undated tasks. Invalid ranges show an error. Clear filters, matching counts, empty states and State/City sorting are included.
+- My Tasks: List / Calendar uses one filtered task collection, always restricted to the selected demo user's assignments. Calendar displays deadlines and a separate undated section. Previous/next month and Today never change filters. Calendar entries use a stable color for each project, while preserving any project color selected by the user.
+- Cross-project task views: AND-combined search, task status, geographic State, dependent City, Program ID and inclusive deadline range. Either endpoint is optional; date ranges exclude undated tasks. Invalid ranges show an error. The compact filter panel stays collapsed until needed and shows removable active-filter chips, Clear filters, matching counts, empty states and State/City sorting.
 - Archive project retains the full project and tasks. Archive History opens those records; archiving does not complete tasks. Project details include Tasks / History tabs.
 - History records successful actual changes to status, owner, deadline and notes, plus archive actions, with actor/time/before/after. Cancel and no-op edits generate no events. Persistence failure leaves the prior React state intact and reports an error.
-- Completion rate is Done / all project tasks. Verified on-time rate is known on-time / all Done tasks, with unknown timing shown separately. Missing completion timestamps or deadlines never become on-time successes. New completion transitions capture actor, timestamp, local completion date and deadline snapshot; existing Done tasks are not backfilled from their current owners.
+- Archive History reports outcomes at archive time rather than presenting the result as current progress. Completion rate is Done / all project tasks. Verified on-time rate is known on-time / Done tasks with usable completion timing and deadline records. Completion-record coverage is known timing / all Done tasks. Missing completion timestamps or deadlines are shown as unavailable and count as neither on-time nor late. New completion transitions capture actor, timestamp, local completion date and deadline snapshot; existing Done tasks are not backfilled from their current owners.
 
 ### Integration with Yang and future Airtable work
 
@@ -73,5 +73,5 @@ The existing shared `TaskDialog` remains the task editor for lists and calendars
 
 - `npm test`: 15 passing tests covering authentication configuration, existing task rules, combined and independent filters, inclusive/open date ranges, undated tasks, invalid ranges, ownership scope, same-name project IDs, State/City sorting, month boundaries, change records, persistence failures, archives and unknown completion timing.
 - `npm run build`: production compilation and TypeScript passed.
-- Browser: My Tasks State/City filtering; calendar navigation and Today preserve filters; a calendar task opens the shared dialog; status save creates a before/after event; archive retains 10 tasks and 30% progress; archived task details are read-only and Archive History remains accessible.
+- Browser: compact State/City filtering and active chips; calendar project colors; navigation and Today preserve filters; a calendar task opens the shared dialog; status save creates a before/after event; archive retains 10 tasks and reports 30% completion plus verified on-time and record coverage; archived task details are read-only and Archive History remains accessible.
 - Browser verification used isolated localhost port 3011 and fictional data. Seattle Swim Safely is archived in that browser's demo storage as a verification example.
