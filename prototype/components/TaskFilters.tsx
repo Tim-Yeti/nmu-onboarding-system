@@ -33,6 +33,7 @@ export default function TaskFilters({ value, onChange, programs, admin, count, a
     value.status !== "All tasks" && { key: "status", label: `Status: ${value.status}` },
     value.sort !== "deadline" && { key: "sort", label: value.sort === "state" ? "Sort: State" : "Sort: City" },
   ].filter(Boolean) as { key: keyof Filters; label: string }[];
+  const hasFilters = chips.length > 0 || Boolean(value.query);
 
   function remove(key: keyof Filters) {
     if (key === "state") return onChange(changeState(value, "", programs));
@@ -74,13 +75,15 @@ export default function TaskFilters({ value, onChange, programs, admin, count, a
           <label>Deadline from<input type="date" value={value.from} onChange={(event) => set("from", event.target.value)} /></label>
           <label>Deadline through<input type="date" value={value.to} onChange={(event) => set("to", event.target.value)} /></label>
           <label>Sort by<select value={value.sort} onChange={(event) => set("sort", event.target.value)}><option value="deadline">Deadline</option><option value="state">State, then city</option><option value="city">City, then state</option></select></label>
+          <div className="filter-panel-actions">
+            <button className="secondary" type="button" disabled={!hasFilters} onClick={() => onChange({ ...emptyFilters })}>Clear filters</button>
+          </div>
         </div>
       )}
 
       {rangeError(value) && <p role="alert" className="filter-error">{rangeError(value)}</p>}
       <div className="filter-summary">
         <span role="status">{count} matching tasks</span>
-        {(chips.length > 0 || value.query) && <button className="text-button" type="button" onClick={() => onChange({ ...emptyFilters })}>Clear filters</button>}
       </div>
     </div>
   );

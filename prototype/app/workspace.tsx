@@ -623,23 +623,31 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                       ? "A LITTLE CLARITY FOR YOUR DAY"
                       : "THE BIG PICTURE"}
               </div>
-              <h1>
-                {currentProgram
-                  ? currentProgram.name
-                  : page === "Dashboard"
-                    ? `Good to see you, ${user.name.split(" ")[0]}.`
-                    : page === "My Tasks"
-                      ? "My tasks"
-                      : page === "Archive History"
-                        ? "Archive history"
-                      : page === "Team Tasks"
-                        ? "Team tasks"
-                        : page === "Needs attention"
-                          ? "Needs attention"
-                          : admin
-                            ? "All projects"
-                            : "My programs"}
-              </h1>
+              <div className={currentProgram ? "title-action-row" : undefined}>
+                <h1>
+                  {currentProgram
+                    ? currentProgram.name
+                    : page === "Dashboard"
+                      ? `Good to see you, ${user.name.split(" ")[0]}.`
+                      : page === "My Tasks"
+                        ? "My tasks"
+                        : page === "Archive History"
+                          ? "Archive history"
+                        : page === "Team Tasks"
+                          ? "Team tasks"
+                          : page === "Needs attention"
+                            ? "Needs attention"
+                            : admin
+                              ? "All projects"
+                              : "My programs"}
+                </h1>
+                {admin && currentProgram && !currentProgram.archivedAt && (
+                  <button className="primary" onClick={() => setAddingTask(true)}>
+                    <Plus size={17} />
+                    Add task
+                  </button>
+                )}
+              </div>
               <p>
                 {currentProgram
                   ? `${currentProgram.type} · ${currentProgram.city}, ${currentProgram.state} · Day 1: ${dateLabel(currentProgram.start)}`
@@ -658,15 +666,10 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                           : "A shared view of every program, from preparation to follow-up."}
               </p>
             </div>
-            {admin && page !== "Archive History" && !currentProgram?.archivedAt && (
-              <button
-                className="primary"
-                onClick={() =>
-                  currentProgram ? setAddingTask(true) : setCreate(true)
-                }
-              >
+            {admin && !currentProgram && page !== "Archive History" && (
+              <button className="primary" onClick={() => setCreate(true)}>
                 <Plus size={17} />
-                {currentProgram ? "Add task" : "Create program"}
+                Create program
               </button>
             )}
           </div>
@@ -1216,16 +1219,8 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                     }
                   </span>
                   {admin && !currentProgram.archivedAt && (
-                    <button
-                      className="secondary"
-                      onClick={archiveCurrent}
-                    >
-                      Archive project
-                    </button>
-                  )}
-                  {admin && !currentProgram.archivedAt && (
-                    <label>
-                      Card color{" "}
+                    <label className="color-control">
+                      <span>Card color</span>
                       <select
                         aria-label="Program card color"
                         value={currentProgram.color || ""}
@@ -1252,6 +1247,14 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                         <option value="#f5e6d4">Sand</option>
                       </select>
                     </label>
+                  )}
+                  {admin && !currentProgram.archivedAt && (
+                    <button
+                      className="text-button archive-project-action"
+                      onClick={archiveCurrent}
+                    >
+                      Archive project
+                    </button>
                   )}
                   <strong>
                     {progress(allTasks.filter((t) => t.programId === selected))}%
