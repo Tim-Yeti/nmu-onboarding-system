@@ -5,7 +5,6 @@ import {
   Layers,
   CheckSquare,
   Plus,
-  ArrowLeft,
   ArrowUpRight,
   ArrowRight,
   ChevronRight,
@@ -555,12 +554,29 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
         <header className="topbar">
           <div className="breadcrumb">
             Workspace <ChevronRight size={13} />
-            <span>{page}</span>
-            {currentProgram && (
+            {currentProgram ? (
               <>
+                <button
+                  className="breadcrumb-link"
+                  onClick={() =>
+                    navigate(
+                      currentProgram.archivedAt
+                        ? "Archive History"
+                        : "All Projects",
+                    )
+                  }
+                >
+                  {currentProgram.archivedAt
+                    ? "Archive History"
+                    : admin
+                      ? "All Projects"
+                      : "My Programs"}
+                </button>
                 <ChevronRight size={13} />
                 <span>Program details</span>
               </>
+            ) : (
+              <span>{page}</span>
             )}
           </div>
           <div className="user-switch">
@@ -599,21 +615,6 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
           )}
           <div className="page-heading">
             <div>
-              {currentProgram && (
-                <button
-                  className="secondary detail-back"
-                  onClick={() =>
-                    navigate(
-                      currentProgram.archivedAt
-                        ? "Archive History"
-                        : "All Projects",
-                    )
-                  }
-                >
-                  <ArrowLeft size={16} />
-                  Back to {currentProgram.archivedAt ? "Archive History" : "All Projects"}
-                </button>
-              )}
               <div className="eyebrow">
                 {currentProgram
                   ? "PROGRAM DETAILS"

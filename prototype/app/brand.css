@@ -65,8 +65,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .archive-metric strong,.archive-metric small{display:block}
 .archive-metric strong{font-size:18px;color:#263f46}
 .archive-metric small{margin-top:4px;color:#64777b}
-.detail-back{margin-bottom:18px;padding:9px 13px;background:#fff;border-color:#cfdadd;color:#304f58}
-.detail-back:hover{background:#f3f7f8}
+.breadcrumb-link{border:0;background:transparent;padding:4px 2px;color:#405d59;font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+.breadcrumb-link:hover{color:#303781}
 .title-action-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .title-action-row h1,.title-action-row .primary{margin-bottom:12px}
 .color-control{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #ccd9df;border-radius:7px;background:#f1f6f8;color:#304f58;font-weight:600}
