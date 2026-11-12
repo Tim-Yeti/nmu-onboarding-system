@@ -659,9 +659,14 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
               </p>
             </div>
             {admin && page !== "Archive History" && !currentProgram?.archivedAt && (
-              <button className="primary" onClick={() => setCreate(true)}>
+              <button
+                className="primary"
+                onClick={() =>
+                  currentProgram ? setAddingTask(true) : setCreate(true)
+                }
+              >
                 <Plus size={17} />
-                Create program
+                {currentProgram ? "Add task" : "Create program"}
               </button>
             )}
           </div>
@@ -1212,11 +1217,10 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                   </span>
                   {admin && !currentProgram.archivedAt && (
                     <button
-                      className="primary"
-                      onClick={() => setAddingTask(true)}
+                      className="secondary"
+                      onClick={archiveCurrent}
                     >
-                      <Plus size={16} />
-                      Add task
+                      Archive project
                     </button>
                   )}
                   {admin && !currentProgram.archivedAt && (
@@ -1263,16 +1267,10 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                     )}
                   />
                   <div className="detail-actions">
-                    {currentProgram.archivedAt ? (
+                    {currentProgram.archivedAt && (
                       <p>
                         Archived {new Date(currentProgram.archivedAt).toLocaleString()}
                       </p>
-                    ) : (
-                      admin && (
-                        <button className="secondary" onClick={archiveCurrent}>
-                          Archive project
-                        </button>
-                      )
                     )}
                     <div className="view-toggle" aria-label="Project detail view">
                       {(["Tasks", "History"] as const).map((view) => (
