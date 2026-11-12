@@ -5,6 +5,7 @@ import {
   Layers,
   CheckSquare,
   Plus,
+  ArrowLeft,
   ArrowUpRight,
   ArrowRight,
   ChevronRight,
@@ -598,6 +599,21 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
           )}
           <div className="page-heading">
             <div>
+              {currentProgram && (
+                <button
+                  className="secondary detail-back"
+                  onClick={() =>
+                    navigate(
+                      currentProgram.archivedAt
+                        ? "Archive History"
+                        : "All Projects",
+                    )
+                  }
+                >
+                  <ArrowLeft size={16} />
+                  Back to {currentProgram.archivedAt ? "Archive History" : "All Projects"}
+                </button>
+              )}
               <div className="eyebrow">
                 {currentProgram
                   ? "PROGRAM DETAILS"
@@ -642,7 +658,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                           : "A shared view of every program, from preparation to follow-up."}
               </p>
             </div>
-            {admin && (
+            {admin && page !== "Archive History" && !currentProgram?.archivedAt && (
               <button className="primary" onClick={() => setCreate(true)}>
                 <Plus size={17} />
                 Create program
@@ -1188,18 +1204,6 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
             <>
               {currentProgram && (
                 <div className="detail-summary">
-                  <button
-                    className="text-button"
-                    onClick={() =>
-                      navigate(
-                        currentProgram.archivedAt
-                          ? "Archive History"
-                          : "All Projects",
-                      )
-                    }
-                  >
-                    ← {currentProgram.archivedAt ? "Archive history" : "All projects"}
-                  </button>
                   <span>
                     {
                       profiles.find((f) => f.id === currentProgram.profileId)

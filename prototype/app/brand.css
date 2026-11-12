@@ -65,6 +65,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .archive-metric strong,.archive-metric small{display:block}
 .archive-metric strong{font-size:18px;color:#263f46}
 .archive-metric small{margin-top:4px;color:#64777b}
+.detail-back{margin-bottom:18px;padding:9px 13px;background:#fff;border-color:#cfdadd;color:#304f58}
+.detail-back:hover{background:#f3f7f8}
 .task-row,.project-row{cursor:pointer}
 .task-row td,.project-row td{transition:background-color .15s}
 .task-row:hover td,.project-row:hover td{background:#f5f8fb}
