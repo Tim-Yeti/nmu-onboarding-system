@@ -553,7 +553,10 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
       <div className="main-wrap">
         <header className="topbar">
           <div className="breadcrumb">
-            Workspace <ChevronRight size={13} />
+            <button className="breadcrumb-link" onClick={() => navigate("Dashboard")}>
+              Workspace
+            </button>
+            <ChevronRight size={13} />
             {currentProgram ? (
               <>
                 <button
@@ -624,31 +627,23 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                       ? "A LITTLE CLARITY FOR YOUR DAY"
                       : "THE BIG PICTURE"}
               </div>
-              <div className={currentProgram ? "title-action-row" : undefined}>
-                <h1>
-                  {currentProgram
-                    ? currentProgram.name
-                    : page === "Dashboard"
-                      ? `Good to see you, ${user.name.split(" ")[0]}.`
-                      : page === "My Tasks"
-                        ? "My tasks"
-                        : page === "Archive History"
-                          ? "Archive history"
-                        : page === "Team Tasks"
-                          ? "Team tasks"
-                          : page === "Needs attention"
-                            ? "Needs attention"
-                            : admin
-                              ? "All projects"
-                              : "My programs"}
-                </h1>
-                {admin && currentProgram && !currentProgram.archivedAt && (
-                  <button className="primary" onClick={() => setAddingTask(true)}>
-                    <Plus size={17} />
-                    Add task
-                  </button>
-                )}
-              </div>
+              <h1>
+                {currentProgram
+                  ? currentProgram.name
+                  : page === "Dashboard"
+                    ? `Good to see you, ${user.name.split(" ")[0]}.`
+                    : page === "My Tasks"
+                      ? "My tasks"
+                      : page === "Archive History"
+                        ? "Archive history"
+                      : page === "Team Tasks"
+                        ? "Team tasks"
+                        : page === "Needs attention"
+                          ? "Needs attention"
+                          : admin
+                            ? "All projects"
+                            : "My programs"}
+              </h1>
               <p>
                 {currentProgram
                   ? `${currentProgram.type} · ${currentProgram.city}, ${currentProgram.state} · Day 1: ${dateLabel(currentProgram.start)}`
@@ -667,10 +662,15 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                           : "A shared view of every program, from preparation to follow-up."}
               </p>
             </div>
-            {admin && !currentProgram && page !== "Archive History" && (
-              <button className="primary" onClick={() => setCreate(true)}>
+            {admin && page !== "Archive History" && !currentProgram?.archivedAt && (
+              <button
+                className="primary"
+                onClick={() =>
+                  currentProgram ? setAddingTask(true) : setCreate(true)
+                }
+              >
                 <Plus size={17} />
-                Create program
+                {currentProgram ? "Add task" : "Create program"}
               </button>
             )}
           </div>

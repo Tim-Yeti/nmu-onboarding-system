@@ -65,12 +65,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .archive-metric strong,.archive-metric small{display:block}
 .archive-metric strong{font-size:18px;color:#263f46}
 .archive-metric small{margin-top:4px;color:#64777b}
-.breadcrumb-link{border:0;background:transparent;padding:4px 2px;color:#405d59;font-size:inherit;text-decoration:underline;text-underline-offset:3px}
-.breadcrumb-link:hover{color:#303781}
-.title-action-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.title-action-row h1,.title-action-row .primary{margin-bottom:12px}
-.color-control{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #ccd9df;border-radius:7px;background:#f1f6f8;color:#304f58;font-weight:600}
-.color-control select{border:1px solid #c8d6db;background:#fff;border-radius:5px;padding:7px;color:#304f58}
+.breadcrumb-link{border:0;background:transparent;padding:4px 5px;color:#405d59;font-size:inherit;border-radius:4px}
+.breadcrumb-link:hover{color:#303781;background:#f1f3f8}
+.color-control{display:flex;align-items:center;gap:9px;color:#40595b;font-weight:600}
+.color-control select{border:1px solid #d7dfdf;background:#fff;border-radius:5px;padding:7px;color:#40595b}
 .archive-project-action{color:#7a7772;padding:7px 4px;font-weight:400}
 .archive-project-action:hover{color:#77564b;text-decoration:underline}
 .filter-panel-actions{grid-column:1/-1;display:flex;justify-content:flex-end;padding-top:2px}
