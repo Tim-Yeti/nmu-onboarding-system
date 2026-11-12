@@ -398,9 +398,9 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
           <thead>
             <tr>
               <th>Task / program</th>
-              <th>Owner</th>
-              <th>Due date</th>
               <th>Status</th>
+              <th>Due date</th>
+              <th>Owner</th>
               <th />
             </tr>
           </thead>
@@ -409,17 +409,31 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
               const p = allPrograms.find((p) => p.id === t.programId);
               const owner = users.find((u) => u.id === t.owner);
               return (
-                <tr key={t.id}>
+                <tr
+                  key={t.id}
+                  className="task-row"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Open ${t.name}`}
+                  onClick={() => setEditing(t.id)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      setEditing(t.id);
+                    }
+                  }}
+                >
                   <td>
-                    <button
-                      className="task-title"
-                      onClick={() => setEditing(t.id)}
-                    >
-                      {t.name}
-                    </button>
+                    <span className="task-title">{t.name}</span>
                     <small>
                       {p?.name} <span className="muted-dot">·</span> {t.phase}
                     </small>
+                  </td>
+                  <td>
+                    <Badge task={t} />
+                  </td>
+                  <td className={overdue(t) ? "overdue-text" : ""}>
+                    {dateLabel(t.due)}
                   </td>
                   <td>
                     {owner ? (
@@ -433,20 +447,10 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                       <span className="unassigned">Unassigned</span>
                     )}
                   </td>
-                  <td className={overdue(t) ? "overdue-text" : ""}>
-                    {dateLabel(t.due)}
-                  </td>
                   <td>
-                    <Badge task={t} />
-                  </td>
-                  <td>
-                    <button
-                      className="icon-button"
-                      aria-label={`Open ${t.name}`}
-                      onClick={() => setEditing(t.id)}
-                    >
+                    <span className="icon-button" aria-hidden="true">
                       <ChevronRight size={17} />
-                    </button>
+                    </span>
                   </td>
                 </tr>
               );
