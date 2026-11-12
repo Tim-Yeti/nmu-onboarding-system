@@ -3,10 +3,11 @@ export type ProgramType = 'Swim Safely Series' | 'Learn-to-Swim';
 export type User = {id:string; name:string; initials:string; role:string; access:'Administrator'|'Task Collaborator'; active:boolean};
 export type Step = {id:string; name:string; description?:string; role:string; offset:number; phase:string; prerequisite?:string};
 export type Profile = {id:string; name:string; type:ProgramType; steps:Step[]};
-export type Program = {id:string; name:string; type:ProgramType; city:string; state:string; start:string; siteId:string; profileId:string; color?:string};
-export type Task = {id:string; programId:string; stepId:string; name:string; description?:string; role:string; owner:string; due:string; status:Status; notes:string; phase:string; dependencies:string[]; completedBy?:string; completedAt?:string};
+export type Program = {id:string; name:string; type:ProgramType; city:string; state:string; start:string; siteId:string; profileId:string; color?:string; archivedAt?:string; archivedBy?:string};
+export type Task = {id:string; programId:string; stepId:string; name:string; description?:string; role:string; owner:string; due:string; status:Status; notes:string; phase:string; dependencies:string[]; completedBy?:string; completedAt?:string; completedOn?:string; completedDeadline?:string};
 export type Activity = {id:string; text:string; at:string; programId:string};
-export type Store = {version:1; programs:Program[]; tasks:Task[]; activity:Activity[]};
+export type HistoryEvent = {id:string;programId:string;taskId?:string;taskName?:string;actorId:string;actorName:string;at:string;action:"task"|"archive";changes:{field:string;before:string;after:string}[]};
+export type Store = {version:1; programs:Program[]; tasks:Task[]; activity:Activity[]; history?:HistoryEvent[]};
 export const users:User[] = [
  {id:'alex',name:'Alex Morgan',initials:'AM',role:'Program Manager',access:'Administrator',active:true},
  {id:'jamie',name:'Jamie Chen',initials:'JC',role:'Program Assistant',access:'Task Collaborator',active:true},
@@ -47,7 +48,7 @@ export const profiles:Profile[] = [
 export function addDays(date:string,offset:number) { const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10); }
 export function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 export function progress(tasks:Task[]){return tasks.length?Math.round(tasks.filter(t=>t.status==='Done').length/tasks.length*100):0;}
-export function overdue(t:Task,date=today()){return t.status!=='Done'&&t.due<date;}
+export function overdue(t:Task,date=today()){return t.status!=='Done'&&!!t.due&&t.due<date;}
 export function generateTasks(p:Program,profile:Profile):Task[]{return profile.steps.map(s=>{const matches=users.filter(u=>u.active&&u.role===s.role);return {id:`${p.id}-${s.id}`,programId:p.id,stepId:s.id,name:s.name,description:taskDescriptions[s.id],role:s.role,owner:matches.length===1?matches[0].id:'',due:addDays(p.start,s.offset),status:'Not started',notes:'',phase:s.phase,dependencies:s.prerequisite?[`${p.id}-${s.prerequisite}`]:[]};});}
 export function initialStore():Store{
  const day=today();
@@ -56,7 +57,7 @@ export function initialStore():Store{
  {id:'p2',name:'Tacoma Learn-to-Swim',type:'Learn-to-Swim',city:'Tacoma',state:'WA',start:addDays(day,7),siteId:'site-tacoma',profileId:'ymca'},
  {id:'p3',name:'Portland Swim Safely',type:'Swim Safely Series',city:'Portland',state:'OR',start:addDays(day,42),siteId:'site-portland',profileId:'community'},
  {id:'p4',name:'Bellevue Learn-to-Swim',type:'Learn-to-Swim',city:'Bellevue',state:'WA',start:addDays(day,-14),siteId:'site-bellevue',profileId:'ymca'}];
- const tasks=programs.flatMap((p,i)=>generateTasks(p,profiles.find(f=>f.id===p.profileId)!).map((t,j)=>{const done=j<[3,4,1,8][i];return {...t,owner:t.role==='Program Assistant'?(j%2?'jamie':'taylor'):t.owner,status:done?'Done' as Status:j===4?'In progress' as Status:'Not started' as Status,completedBy:done?(t.owner||'jamie'):undefined,completedAt:done?new Date().toISOString():undefined};}));
+ const tasks=programs.flatMap((p,i)=>generateTasks(p,profiles.find(f=>f.id===p.profileId)!).map((t,j)=>{const done=j<[3,4,1,8][i];return {...t,owner:t.role==='Program Assistant'?(j%2?'jamie':'taylor'):t.owner,status:done?'Done' as Status:j===4?'In progress' as Status:'Not started' as Status,completedBy:undefined,completedAt:undefined};}));
  return {version:1,programs,tasks,activity:[{id:'seed',text:'Demo workspace is ready to explore',at:new Date().toISOString(),programId:'p1'}]};
 }
 

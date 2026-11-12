@@ -34,11 +34,11 @@ Data lives in browser localStorage under `nmu-prototype-v1`. Every browser/devic
 
 Task deadlines use illustrative calendar-day offsets from Day 1. Program Type and Site Profile are distinct. A program represents one session at a site; `siteId` preserves a site reference for later mapping. Tasks include before, during and after program work. Progress is completed tasks divided by all tasks; passing Day 1 does not mark a project complete. Overdue and unassigned are derived conditions, not task statuses. Initial dates are relative to the first visit, then persist until reset.
 
-Demo uses a single owner per task, three statuses (Not started / In progress / Done), and simplified program/session records. Profiles are not sponsor-validated. Formal program completion, multiple owners, detailed permissions, manual deadline overrides on rescheduling, timezone policies, real resource links, calendar, template administration, reminders and Airtable field/formula mappings remain future MVP work. No calendar or email integration is implied by this prototype.
+Demo uses a single owner per task, three statuses (Not started / In progress / Done), and simplified program/session records. Profiles are not sponsor-validated. Formal program completion, multiple owners, detailed permissions, manual deadline overrides on rescheduling, timezone policies, real resource links, template administration, reminders and Airtable field/formula mappings remain future MVP work. No calendar or email integration is implied by this prototype.
 
 ## Structure
 
-- `app/page.tsx`: four workspace views, creation preview and task editing.
+- `app/page.tsx`: workspace views, creation preview and task editing.
 - `app/globals.css`: responsive application styling with Tailwind available.
 - `lib/model.ts`: shared types, fictional records, generation and derived metrics.
 - `tests/model.test.ts`: business logic checks.
@@ -83,3 +83,26 @@ Review current platform settings during deployment. The course guides, RFP and s
 - Browser checks: attention-card navigation; collaborator project filtering; detailed instructions; notes and In progress retained after refresh; creation default/minimum date; preview title and owner edits; unassigned tasks and selected color retained on confirmation.
 - Use `npm run build` followed by `npm start` for the demo. The local development watcher hit a macOS open-file limit; the production server avoids that watcher.
 - Browser-local test data may be present. Reset demo data is destructive to this browser's mock edits; use it only when ready to discard those edits.
+
+
+## November 11: Angela — Calendar, Sorting & Archive History
+
+- All Projects: List / Calendar uses the same project search and active filter. Calendar displays Day 1 only; click a project to open its details.
+- My Tasks: List / Calendar uses one filtered task collection, always restricted to the selected demo user's assignments. Calendar displays deadlines and a separate undated section. Previous/next month and Today never change filters.
+- My Tasks and Team Tasks: AND-combined search, task status, geographic State, dependent City, Program ID and inclusive deadline range. Either endpoint is optional; date ranges exclude undated tasks. Invalid ranges show an error. Clear filters, matching counts, empty states and State/City sorting are included.
+- Archive project retains the full project and tasks. Archive History opens those records; archiving does not complete tasks. Project details include Tasks / History tabs.
+- History records successful actual changes to status, owner, deadline and notes, plus archive actions, with actor/time/before/after. Cancel and no-op edits generate no events. Persistence failure leaves the prior React state intact and reports an error.
+- Completion rate is Done / all project tasks. Verified on-time rate is known on-time / all Done tasks, with unknown timing shown separately. Missing completion timestamps or deadlines never become on-time successes. New completion transitions capture actor, timestamp, local completion date and deadline snapshot; existing Done tasks are not backfilled from their current owners.
+
+### Integration with Yang and future Airtable work
+
+The existing shared `TaskDialog` remains the task editor for lists and calendars. Its `onSave` passes `TaskEdit` to `updateTask` in `app/page.tsx`; administrator-only owner/deadline controls are the minimal editor addition. Keep this common save boundary when extending Yang's editor. `lib/history.ts` centralizes change detection, history reading, metrics and persistence; do not separately write events in calendar components. A future server adapter should commit task changes and history atomically before updating UI state.
+
+`lib/workspace.ts` centralizes date-only handling, filtering and calendar entry conversion. `components/MonthCalendar.tsx` is shared by both views and keeps no task copy. IDs link records. Geographic fields live on projects. No Airtable requests, external calendar sync, deployment or backend were added.
+
+### Validation for this revision
+
+- `npm test`: 12 passing tests covering existing rules, combined and independent filters, inclusive/open date ranges, undated tasks, invalid ranges, ownership scope, same-name project IDs, State/City sorting, month boundaries, change records, persistence failures, archives and unknown completion timing.
+- `npm run build`: production compilation and TypeScript passed.
+- Browser: My Tasks State/City filtering; calendar navigation and Today preserve filters; task opens the shared dialog; status save creates a before/after event; All Projects calendar opens project details; archive retains 10 tasks and 30% progress; Archive History persists after reload.
+- Browser verification used isolated localhost port 3011 and fictional data. Seattle Swim Safely is archived in that browser's demo storage as a verification example.
