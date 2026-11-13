@@ -2,11 +2,9 @@
 
 import { useMemo, useState } from "react";
 import {
-  Building2,
   ChevronRight,
   Mail,
   Search,
-  ShieldCheck,
   UserPlus,
   Users,
   X,
@@ -65,33 +63,6 @@ export default function UserManagement({
 
   return (
     <>
-      <section className="permission-overview" aria-label="Permission levels">
-        <div>
-          <span className="permission-icon admin-access">
-            <ShieldCheck size={20} />
-          </span>
-          <div>
-            <strong>Administrator</strong>
-            <p>
-              Manage projects, assignments, dates, history, users, and
-              templates.
-            </p>
-          </div>
-        </div>
-        <div>
-          <span className="permission-icon collaborator-access">
-            <Users size={20} />
-          </span>
-          <div>
-            <strong>Task Collaborator</strong>
-            <p>
-              View assigned work and project context, add notes, and update
-              task status.
-            </p>
-          </div>
-        </div>
-      </section>
-
       <section className="panel people-panel">
         <div className="people-toolbar">
           <label className="search people-search">
