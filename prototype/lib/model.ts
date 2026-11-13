@@ -1,11 +1,17 @@
 export type Status = "Not started" | "In progress" | "Done";
 export type ProgramType = "Swim Safely Series" | "Learn-to-Swim";
+export type AccessLevel = "Administrator" | "Task Collaborator";
+export type OrganizationType = "NMU" | "External";
 export type User = {
   id: string;
   name: string;
   initials: string;
+  email: string;
   role: string;
-  access: "Administrator" | "Task Collaborator";
+  access: AccessLevel;
+  organizationType: OrganizationType;
+  organizationName: string;
+  projectAccess: "all" | string[];
   active: boolean;
 };
 export type Step = {
@@ -71,59 +77,105 @@ export type HistoryEvent = {id:string;programId:string;taskId?:string;taskName?:
 export type Store = {
   history?: HistoryEvent[];
   reminders?: Reminder[];
+  users?: User[];
+  customRoles?: string[];
   version: 1;
   programs: Program[];
   tasks: Task[];
   activity: Activity[];
 };
+export const nmuRoles = [
+  "Executive Director",
+  "Program Manager",
+  "Program Assistant",
+  "Operations Director",
+  "Grant Writer",
+  "Marketing Director",
+] as const;
 export const users: User[] = [
   {
     id: "alex",
     name: "Alex Morgan",
     initials: "AM",
+    email: "alex.morgan@example.org",
     role: "Program Manager",
     access: "Administrator",
+    organizationType: "NMU",
+    organizationName: "NMU",
+    projectAccess: "all",
     active: true,
   },
   {
     id: "jamie",
     name: "Jamie Chen",
     initials: "JC",
+    email: "jamie.chen@example.org",
     role: "Program Assistant",
     access: "Task Collaborator",
+    organizationType: "NMU",
+    organizationName: "NMU",
+    projectAccess: "all",
     active: true,
   },
   {
     id: "sam",
     name: "Sam Rivera",
     initials: "SR",
+    email: "sam.rivera@example.org",
     role: "Marketing Director",
     access: "Task Collaborator",
+    organizationType: "NMU",
+    organizationName: "NMU",
+    projectAccess: "all",
     active: true,
   },
   {
     id: "robin",
     name: "Robin Ellis",
     initials: "RE",
+    email: "robin.ellis@example.org",
     role: "Operations Director",
     access: "Task Collaborator",
+    organizationType: "NMU",
+    organizationName: "NMU",
+    projectAccess: "all",
     active: true,
   },
   {
     id: "taylor",
     name: "Taylor Brooks",
     initials: "TB",
+    email: "taylor.brooks@example.org",
     role: "Program Assistant",
     access: "Task Collaborator",
+    organizationType: "NMU",
+    organizationName: "NMU",
+    projectAccess: "all",
     active: true,
   },
   {
     id: "casey",
     name: "Casey Park",
     initials: "CP",
-    role: "Development Director",
+    email: "casey.park@example.org",
+    role: "Grant Writer",
     access: "Task Collaborator",
+    organizationType: "NMU",
+    organizationName: "NMU",
+    projectAccess: "all",
     active: false,
+  },
+  {
+    id: "jordan",
+    name: "Jordan Lee",
+    initials: "JL",
+    email: "jordan.lee@example.org",
+    role: "Community Partner",
+    access: "Task Collaborator",
+    organizationType: "External",
+    organizationName: "Seattle Aquatics Coalition",
+    projectAccess: ["p1"],
+    active: true,
   },
 ];
 const steps: Step[] = [
@@ -271,9 +323,13 @@ export function progress(tasks: Task[]) {
 export function overdue(t: Task, date = today()) {
   return t.status !== "Done" && Boolean(t.due) && t.due < date;
 }
-export function generateTasks(p: Program, profile: Profile): Task[] {
+export function generateTasks(
+  p: Program,
+  profile: Profile,
+  availableUsers: User[] = users,
+): Task[] {
   return profile.steps.map((s) => {
-    const matches = users.filter((u) => u.active && u.role === s.role);
+    const matches = availableUsers.filter((u) => u.active && u.role === s.role);
     return {
       id: `${p.id}-${s.id}`,
       programId: p.id,
@@ -360,6 +416,12 @@ export function initialStore(): Store {
   );
   return {
     version: 1,
+    users: users.map((user) => ({
+      ...user,
+      projectAccess:
+        user.projectAccess === "all" ? "all" : [...user.projectAccess],
+    })),
+    customRoles: ["Community Partner"],
     programs,
     tasks,
     history: [],
@@ -401,10 +463,14 @@ export function createCustomTask(
     phase?: string;
   },
   id: string,
+  availableUsers: User[] = users,
 ): Task {
   if (!input.name.trim() || !validProgramStart(input.due))
     throw new Error("A task needs a title and valid deadline.");
-  if (input.owner && !users.some((u) => u.id === input.owner && u.active))
+  if (
+    input.owner &&
+    !availableUsers.some((u) => u.id === input.owner && u.active)
+  )
     throw new Error("Choose an active owner.");
   return {
     id,
@@ -417,7 +483,8 @@ export function createCustomTask(
     due: input.due,
     owner: input.owner || "",
     phase: input.phase || "Before program",
-    role: users.find((u) => u.id === input.owner)?.role || "Custom task",
+    role:
+      availableUsers.find((u) => u.id === input.owner)?.role || "Custom task",
     status: "Not started",
     notes: "",
     dependencies: [],

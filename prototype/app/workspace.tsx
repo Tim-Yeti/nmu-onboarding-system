@@ -18,6 +18,7 @@ import {
   Check,
   Clock,
   Users,
+  UserRoundCog,
   AlertCircle,
 } from "lucide-react";
 import {
@@ -39,7 +40,10 @@ import {
   type Task,
   type Status,
   type ProgramType,
+  type User,
 } from "@/lib/model";
+import UserManagement from "@/components/UserManagement";
+import { canAccessProgram, managedUsers } from "@/lib/users";
 import MonthCalendar from "@/components/MonthCalendar";
 import ProjectHistory, {
   CompletionSummary,
@@ -91,7 +95,8 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
     [taskView, setTaskView] = useState<"List" | "Calendar">("List"),
     [taskMonth, setTaskMonth] = useState(today().slice(0, 7)),
     [detailView, setDetailView] = useState<"Tasks" | "History">("Tasks");
-  const user = users.find((u) => u.id === userId)!,
+  const availableUsers = store ? managedUsers(store) : users,
+    user = availableUsers.find((u) => u.id === userId) || availableUsers[0],
     admin = user.access === "Administrator";
   useEffect(() => {
     try {
@@ -106,6 +111,10 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
         setStore({
           ...saved,
           history: Array.isArray(saved.history) ? saved.history : [],
+          users: Array.isArray(saved.users) ? saved.users : users,
+          customRoles: Array.isArray(saved.customRoles)
+            ? saved.customRoles
+            : [],
           tasks: saved.tasks.map((t: Task) => ({
             ...t,
             status: (t.status as string) === "Completed" ? "Done" : t.status,
@@ -140,6 +149,10 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
       return () => clearTimeout(timer);
     }
   }, [toast]);
+  useEffect(() => {
+    if (store && !admin && page === "Roles & Permissions")
+      setPage("Dashboard");
+  }, [admin, page, store]);
   function navigate(next: string) {
     setTaskFilters({ ...emptyFilters });
     setDetailView("Tasks");
@@ -177,9 +190,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
       programs.some((p) => p.id === t.programId),
     ),
     scope = admin ? tasks : tasks.filter((t) => t.owner === userId);
-  const allowedPrograms = programs.filter(
-    (p) => admin || scope.some((t) => t.programId === p.id),
-  );
+  const allowedPrograms = programs.filter((p) => canAccessProgram(user, p.id));
   const homeScope = scope.filter(
       (t) => projectFilter === "all" || t.programId === projectFilter,
     ),
@@ -407,7 +418,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
           <tbody>
             {list.map((t) => {
               const p = allPrograms.find((p) => p.id === t.programId);
-              const owner = users.find((u) => u.id === t.owner);
+              const owner = availableUsers.find((u) => u.id === t.owner);
               return (
                 <tr
                   key={t.id}
@@ -492,6 +503,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
             { name: "All Projects", icon: Layers },
             { name: "My Tasks", icon: CheckSquare },
             { name: "Archive History", icon: Layers },
+            { name: "Roles & Permissions", icon: UserRoundCog },
           ]
             .filter(
               (n) =>
@@ -593,7 +605,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
               value={userId}
               onChange={(e) => changeUser(e.target.value)}
             >
-              {users
+              {availableUsers
                 .filter((u) => u.active)
                 .map((u) => (
                   <option key={u.id} value={u.id}>
@@ -625,6 +637,8 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                     ? "YOUR PROGRAMS, IN VIEW"
                     : page === "My Tasks"
                       ? "A LITTLE CLARITY FOR YOUR DAY"
+                      : page === "Roles & Permissions"
+                        ? "TEAM ACCESS"
                       : "THE BIG PICTURE"}
               </div>
               <h1>
@@ -636,6 +650,8 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                       ? "My tasks"
                       : page === "Archive History"
                         ? "Archive history"
+                      : page === "Roles & Permissions"
+                        ? "Roles & permissions"
                       : page === "Team Tasks"
                         ? "Team tasks"
                         : page === "Needs attention"
@@ -655,6 +671,8 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                       ? `Your assigned work across programs. Viewing as ${user.name}.`
                       : page === "Archive History"
                         ? "Completed and archived projects remain available with their full task records."
+                      : page === "Roles & Permissions"
+                        ? "Manage who can enter the workspace, what work they represent, and which projects they can access."
                       : page === "Needs attention"
                         ? "Overdue and unassigned work across programs."
                         : page === "Team Tasks"
@@ -662,7 +680,10 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                           : "A shared view of every program, from preparation to follow-up."}
               </p>
             </div>
-            {admin && page !== "Archive History" && !currentProgram?.archivedAt && (
+            {admin &&
+              page !== "Archive History" &&
+              page !== "Roles & Permissions" &&
+              !currentProgram?.archivedAt && (
               <button
                 className="primary"
                 onClick={() =>
@@ -1054,7 +1075,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                                 {admin ? "tasks" : "assigned tasks"} complete
                               </span>
                               <span className="avatar-stack">
-                                {users
+                                {availableUsers
                                   .filter((u) =>
                                     list.some((t) => t.owner === u.id),
                                   )
@@ -1076,6 +1097,12 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                 </div>
               </section>
             </>
+          ) : page === "Roles & Permissions" && !selected ? (
+            <UserManagement
+              store={store}
+              currentUser={user}
+              onChange={(next, message) => saveRecorded(next, message)}
+            />
           ) : (page === "All Projects" || page === "Archive History") &&
             !selected ? (
             <section className="panel">
@@ -1358,6 +1385,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
       </div>
       {create && admin && (
         <CreateProgram
+          users={availableUsers}
           onClose={() => setCreate(false)}
           onConfirm={(p, generated) => {
             setStore((s) =>
@@ -1393,6 +1421,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
           tasks={allTasks}
           program={allPrograms.find((p) => p.id === editTask.programId)!}
           admin={admin}
+          users={availableUsers}
           readOnly={Boolean(
             allPrograms.find((p) => p.id === editTask.programId)?.archivedAt
           )}
@@ -1405,6 +1434,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
       {addingTask && admin && currentProgram && (
         <AddTaskDialog
           program={currentProgram}
+          users={availableUsers}
           onClose={() => setAddingTask(false)}
           onSave={(task) => {
             setStore((s) => (s ? { ...s, tasks: [...s.tasks, task] } : s));
@@ -1423,9 +1453,11 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
   );
 }
 function CreateProgram({
+  users,
   onClose,
   onConfirm,
 }: {
+  users: User[];
   onClose: () => void;
   onConfirm: (p: Program, t: Task[]) => void;
 }) {
@@ -1503,6 +1535,7 @@ function CreateProgram({
                 t: generateTasks(
                   p,
                   profiles.find((f) => f.id === profileId)!,
+                  users,
                 ),
               });
             }}
@@ -1740,6 +1773,7 @@ function CreateProgram({
                       draft.p.id,
                       { name: "New task", due: draft.p.start },
                       crypto.randomUUID(),
+                      users,
                     ),
                   ],
                 })
@@ -1775,6 +1809,7 @@ function TaskDialog({
   tasks,
   program,
   admin,
+  users,
   readOnly,
   error,
   onClose,
@@ -1785,6 +1820,7 @@ function TaskDialog({
   tasks: Task[];
   program: Program;
   admin: boolean;
+  users: User[];
   readOnly: boolean;
   error?: string;
   onClose: () => void;
@@ -1972,10 +2008,12 @@ function TaskDialog({
 
 function AddTaskDialog({
   program,
+  users,
   onClose,
   onSave,
 }: {
   program: Program;
+  users: User[];
   onClose: () => void;
   onSave: (task: Task) => void;
 }) {
@@ -2011,6 +2049,7 @@ function AddTaskDialog({
                 program.id,
                 { name, description, due, owner, phase },
                 crypto.randomUUID(),
+                users,
               ),
             );
           }}
