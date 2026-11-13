@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Templates from "./templates";
+import MyTaskFilters from "./my-task-filters";
 import { DeleteConfirmation, LocationControls } from "./program-controls";
 import {
   deleteProgram,
@@ -275,11 +276,7 @@ export default function Home({
     setToast("Task updated across your workspace");
   }
   const visibleTasks = (
-    currentProgram
-      ? scope.filter((t) => t.programId === selected)
-      : page === "My Tasks"
-        ? tasks.filter((t) => t.owner === userId)
-        : scope
+    currentProgram ? scope.filter((t) => t.programId === selected) : scope
   ).filter((t) => {
     const p = programs.find((p) => p.id === t.programId);
     return (
@@ -586,7 +583,7 @@ export default function Home({
               </button>
             )}
           </div>
-          {!currentProgram && page !== "Templates" && (
+          {!currentProgram && page !== "Templates" && page !== "My Tasks" && (
             <LocationControls
               programs={allowedPrograms}
               value={location}
@@ -1119,6 +1116,27 @@ export default function Home({
                   </tbody>
                 </table>
               </div>
+            </section>
+          ) : page === "My Tasks" ? (
+            <section className="panel">
+              <MyTaskFilters
+                tasks={tasks.filter((task) => task.owner === userId)}
+                programs={allowedPrograms}
+                value={{
+                  location,
+                  program: projectFilter,
+                  status: filter,
+                  query,
+                }}
+                onChange={(next) => {
+                  setLocation(next.location);
+                  setProjectFilter(next.program);
+                  setFilter(next.status);
+                  setQuery(next.query);
+                }}
+                onOpen={setEditing}
+                renderList={taskTable}
+              />
             </section>
           ) : (
             <>

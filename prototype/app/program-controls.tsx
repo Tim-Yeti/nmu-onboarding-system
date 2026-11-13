@@ -24,6 +24,25 @@ export function LocationControls({
       role="group"
       aria-label="Location filters"
     >
+      <LocationFields programs={programs} value={value} onChange={onChange} />
+      <button type="button" className="secondary" onClick={() => onChange({})}>
+        Clear location filters
+      </button>
+    </div>
+  );
+}
+
+export function LocationFields({
+  programs,
+  value,
+  onChange,
+}: {
+  programs: Program[];
+  value: LocationFilters;
+  onChange: (filters: LocationFilters) => void;
+}) {
+  return (
+    <>
       {locationFields.map((field) => {
         const label = field[0].toUpperCase() + field.slice(1);
         const options = locationOptions(programs, value, field);
@@ -63,10 +82,7 @@ export function LocationControls({
           </label>
         );
       })}
-      <button type="button" className="secondary" onClick={() => onChange({})}>
-        Clear location filters
-      </button>
-    </div>
+    </>
   );
 }
 
