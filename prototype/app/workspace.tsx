@@ -1,5 +1,19 @@
 "use client";
 import { useEffect, useState } from "react";
+import Templates from "./templates";
+import MyTaskFilters from "./my-task-filters";
+import { DeleteConfirmation, LocationControls } from "./program-controls";
+import {
+  deleteProgram,
+  deleteTemplate,
+  matchesLocation,
+  programLocation,
+  type LocationFilters,
+} from "@/lib/program-management";
+import TaskAttachments from "./task-attachments";
+import { demoAttachments } from "@/lib/demo-attachments";
+import { browserWorkspaceData } from "@/lib/workspace-data";
+import { resourceUrls, saveTemplate } from "@/lib/member2";
 import {
   LayoutDashboard,
   Layers,
@@ -18,12 +32,12 @@ import {
   Check,
   Clock,
   Users,
+  UserRoundCog,
   AlertCircle,
 } from "lucide-react";
 import {
   users,
   profiles,
-  taskDescriptions,
   validProgramStart,
   programColor,
   createCustomTask,
@@ -35,17 +49,31 @@ import {
   today,
   addDays,
   type Store,
+  type Profile,
   type Program,
   type Task,
   type Status,
   type ProgramType,
+  type User,
 } from "@/lib/model";
+import UserManagement from "@/components/UserManagement";
+import { canAccessProgram, managedUsers } from "@/lib/users";
+import ProjectHistory, {
+  CompletionSummary,
+} from "@/components/ProjectHistory";
+import TaskFilterControls from "@/components/TaskFilters";
+import {
+  dateLabel,
+  emptyFilters,
+  filterTasks,
+  type TaskFilters,
+} from "@/lib/workspace";
+import {
+  archiveProgram,
+  completionMetrics,
+  editTask as applyTaskEdit,
+} from "@/lib/history";
 const KEY = "nmu-feedback-v2";
-const dateLabel = (s: string) =>
-  new Date(s + "T12:00:00").toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-  });
 function Badge({ task }: { task: Task }) {
   return (
     <span
@@ -60,13 +88,24 @@ function Badge({ task }: { task: Task }) {
     </span>
   );
 }
-export default function Home({ storageKey = KEY }: { storageKey?: string }) {
+export default function Home({
+  storageKey = KEY,
+  signedIn = false,
+  demo = false,
+}: {
+  storageKey?: string;
+  signedIn?: boolean;
+  demo?: boolean;
+}) {
   const [store, setStore] = useState<Store | null>(null),
     [userId, setUserId] = useState("alex"),
     [page, setPage] = useState("Dashboard"),
     [selected, setSelected] = useState<string | null>(null),
     [addingTask, setAddingTask] = useState(false),
     [create, setCreate] = useState(false),
+    [editingProgram, setEditingProgram] = useState<Program | null>(null),
+    [deletingProgram, setDeletingProgram] = useState<Program | null>(null),
+    [location, setLocation] = useState<LocationFilters>({}),
     [editing, setEditing] = useState<string | null>(null),
     [query, setQuery] = useState(""),
     [filter, setFilter] = useState("All tasks"),
@@ -74,31 +113,15 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
     [storageWarning, setStorageWarning] = useState(""),
     [projectFilter, setProjectFilter] = useState("all"),
     [reminderTitle, setReminderTitle] = useState(""),
-    [reminderDate, setReminderDate] = useState(today());
-  const user = users.find((u) => u.id === userId)!,
+    [reminderDate, setReminderDate] = useState(today()),
+    [taskFilters, setTaskFilters] = useState<TaskFilters>({ ...emptyFilters }),
+    [detailView, setDetailView] = useState<"Tasks" | "History">("Tasks");
+  const availableUsers = store ? managedUsers(store) : users,
+    user = availableUsers.find((u) => u.id === userId) || availableUsers[0],
     admin = user.access === "Administrator";
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(storageKey);
-      const saved = raw ? JSON.parse(raw) : null;
-      if (
-        saved?.version === 1 &&
-        Array.isArray(saved.tasks) &&
-        Array.isArray(saved.programs) &&
-        Array.isArray(saved.activity)
-      )
-        setStore({
-          ...saved,
-          tasks: saved.tasks.map((t: Task) => ({
-            ...t,
-            status: (t.status as string) === "Completed" ? "Done" : t.status,
-            description:
-              t.description ||
-              taskDescriptions[t.stepId] ||
-              "Review the task requirements and record progress or questions in the notes.",
-          })),
-        });
-      else setStore(initialStore());
+      setStore(browserWorkspaceData(localStorage, storageKey).load());
     } catch {
       setStore(initialStore());
       setStorageWarning(
@@ -109,7 +132,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
   useEffect(() => {
     if (store)
       try {
-        localStorage.setItem(storageKey, JSON.stringify(store));
+        browserWorkspaceData(localStorage, storageKey).save(store);
       } catch {
         setToast("");
         setStorageWarning(
@@ -123,7 +146,13 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
       return () => clearTimeout(timer);
     }
   }, [toast]);
+  useEffect(() => {
+    if (store && !admin && page === "Roles & Permissions")
+      setPage("Dashboard");
+  }, [admin, page, store]);
   function navigate(next: string) {
+    setTaskFilters({ ...emptyFilters });
+    setDetailView("Tasks");
     setProjectFilter("all");
     setPage(next);
     setSelected(null);
@@ -131,11 +160,16 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
     setFilter("All tasks");
   }
   function changeUser(id: string) {
+    setTaskFilters({ ...emptyFilters });
+    setDetailView("Tasks");
     setProjectFilter("all");
     setUserId(id);
     setSelected(null);
     setEditing(null);
     setCreate(false);
+    setEditingProgram(null);
+    setDeletingProgram(null);
+    setLocation({});
     setAddingTask(false);
     setReminderTitle("");
     setQuery("");
@@ -149,14 +183,22 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
         Opening your workspace…
       </div>
     );
-  const tasks = store.tasks,
-    programs = store.programs,
+  const allTasks = store.tasks,
+    allPrograms = store.programs,
+    programs = allPrograms.filter((p) => !p.archivedAt),
+    tasks = allTasks.filter((t) =>
+      programs.some((p) => p.id === t.programId && canAccessProgram(user, p.id)),
+    ),
     scope = admin ? tasks : tasks.filter((t) => t.owner === userId);
-  const allowedPrograms = programs.filter(
-    (p) => admin || scope.some((t) => t.programId === p.id),
-  );
+  const allowedPrograms = programs.filter((p) => canAccessProgram(user, p.id));
+  const locatedPrograms = allowedPrograms
+    .filter((p) => matchesLocation(p, location))
+    .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+  const locatedIds = new Set(locatedPrograms.map((p) => p.id));
   const homeScope = scope.filter(
-      (t) => projectFilter === "all" || t.programId === projectFilter,
+      (t) =>
+        locatedIds.has(t.programId) &&
+        (projectFilter === "all" || t.programId === projectFilter),
     ),
     unfinished = homeScope.filter((t) => t.status !== "Done"),
     late = unfinished.filter((t) => overdue(t));
@@ -167,6 +209,11 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
     navigate(admin ? "Team Tasks" : "My Tasks");
     setProjectFilter(projectFilter);
     setFilter(value);
+    setTaskFilters({
+      ...emptyFilters,
+      program: projectFilter,
+      status: value,
+    });
   }
   function saveReminder(e: React.FormEvent) {
     e.preventDefault();
@@ -205,13 +252,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
   }
 
   function deleteTask(id: string) {
-    if (
-      !admin ||
-      !confirm(
-        "Delete this task? It will also be removed from other tasks’ prerequisites. This cannot be undone.",
-      )
-    )
-      return;
+    if (!admin) return;
     setStore((s) =>
       s
         ? {
@@ -232,83 +273,132 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
     setEditing(null);
     setToast("Task deleted");
   }
-  const currentProgram = programs.find((p) => p.id === selected),
-    editTask = tasks.find((t) => t.id === editing);
+  const currentProgram = allPrograms.find((p) => p.id === selected && canAccessProgram(user, p.id)),
+    editTask = allTasks.find((t) => t.id === editing);
+
+  function saveRecorded(next: Store, message: string) {
+    try {
+      browserWorkspaceData(localStorage, storageKey).save(next);
+      setStore(next);
+      setStorageWarning("");
+      setToast(message);
+      return true;
+    } catch {
+      setStorageWarning(
+        "Save failed: no task changes or history were saved. Please retry.",
+      );
+      return false;
+    }
+  }
+
   function updateTask(
     id: string,
-    status: Status,
-    notes: string,
-    owner?: string,
+    changes: TaskChanges,
   ) {
-    setStore((s) => {
-      if (!s) return s;
-      const task = s.tasks.find((t) => t.id === id);
-      if (!task || (!admin && task.owner !== userId)) return s;
-      const at = new Date().toISOString();
-      return {
-        ...s,
-        tasks: s.tasks.map((t) =>
-          t.id !== id
-            ? t
-            : {
-                ...t,
-                status,
-                notes,
-                owner: admin && owner !== undefined ? owner : t.owner,
-                completedBy:
-                  status === "Done"
-                    ? t.status === "Done"
-                      ? t.completedBy
-                      : userId
-                    : undefined,
-                completedAt:
-                  status === "Done" ? t.completedAt || at : undefined,
-              },
-        ),
+    const task = allTasks.find((candidate) => candidate.id === id);
+    const program = task
+      ? allPrograms.find((candidate) => candidate.id === task.programId)
+      : undefined;
+    if (!task || !program || !canAccessProgram(user, program.id) || program.archivedAt || (!admin && task.owner !== userId)) return;
+    try {
+      const changed = applyTaskEdit(
+        store!,
+        id,
+        {
+          status: changes.status,
+          notes: changes.notes,
+          owner: (admin ? changes.details?.owner : undefined) ?? task.owner,
+          due: (admin ? changes.details?.due : undefined) ?? task.due,
+          resourceUrls: changes.resourceUrls,
+          ...(admin ? changes.details : {}),
+        },
+        user,
+      );
+      if (changed === store) {
+        setEditing(null);
+        return;
+      }
+      const next: Store = {
+        ...changed,
         activity: [
           {
             id: crypto.randomUUID(),
             programId: task.programId,
-            at,
+            at: new Date().toISOString(),
             text: `${user.name} updated “${task.name}”`,
           },
-          ...s.activity,
+          ...changed.activity,
         ].slice(0, 30),
       };
-    });
-    setEditing(null);
-    setToast("Task updated across your workspace");
+      if (saveRecorded(next, "Task and project history saved")) setEditing(null);
+    } catch (error) {
+      setStorageWarning(
+        error instanceof Error ? error.message : "Task could not be saved.",
+      );
+    }
   }
-  const visibleTasks = (
+
+  function archiveCurrent() {
+    if (
+      !currentProgram ||
+      currentProgram.archivedAt ||
+      !confirm(
+        "Archive this project? Its program details and full task history will remain available in Archive History.",
+      )
+    )
+      return;
+    saveRecorded(
+      archiveProgram(store!, currentProgram.id, user),
+      "Project archived. Its full history remains available.",
+    );
+  }
+
+  const scopedTasks =
     currentProgram
-      ? scope.filter((t) => t.programId === selected)
+      ? allTasks.filter(
+          (t) => t.programId === selected && (admin || t.owner === userId),
+        )
       : page === "My Tasks"
         ? tasks.filter((t) => t.owner === userId)
-        : scope
-  ).filter((t) => {
-    const p = programs.find((p) => p.id === t.programId);
-    return (
-      (projectFilter === "all" || t.programId === projectFilter) &&
-      `${t.name} ${p?.name} ${t.role}`
+        : scope;
+  const locatedTasks = currentProgram ? scopedTasks : scopedTasks.filter((task) => locatedIds.has(task.programId));
+  const taskPrograms = allPrograms.filter((p) =>
+    scopedTasks.some((t) => t.programId === p.id),
+  );
+  const visibleTasks = filterTasks(
+    locatedTasks,
+    allPrograms,
+    {
+      ...taskFilters,
+      query: taskFilters.query || query,
+      status:
+        taskFilters.status === "All tasks" ? filter : taskFilters.status,
+      program:
+        taskFilters.program === "all" ? projectFilter : taskFilters.program,
+    },
+    page === "My Tasks" ? userId : undefined,
+  );
+  const visiblePrograms = (
+    page === "Archive History"
+      ? allPrograms.filter((p) => p.archivedAt)
+      : locatedPrograms
+  ).filter(
+    (p) =>
+      (projectFilter === "all" || p.id === projectFilter) &&
+      (filter !== "Active programs" ||
+        progress(allTasks.filter((t) => t.programId === p.id)) < 100) &&
+      `${p.name} ${p.city} ${p.state}`
         .toLowerCase()
-        .includes(query.toLowerCase()) &&
-      (filter === "All tasks" ||
-        (filter === "Overdue" && overdue(t)) ||
-        (filter === "Unassigned" && !t.owner) ||
-        (filter === "Needs attention" &&
-          (overdue(t) || !t.owner) &&
-          t.status !== "Done") ||
-        (filter === "Due this week" &&
-          t.status !== "Done" &&
-          t.due >= today() &&
-          t.due <= addDays(today(), 7)) ||
-        t.status === filter)
-    );
-  });
+        .includes(query.toLowerCase()),
+  );
+
   function openProgram(id: string) {
+    const program = allPrograms.find((candidate) => candidate.id === id);
+    setTaskFilters({ ...emptyFilters });
+    setDetailView("Tasks");
     setProjectFilter("all");
     setSelected(id);
-    setPage("All Projects");
+    setPage(program?.archivedAt ? "Archive History" : "All Projects");
     setQuery("");
     setFilter("All tasks");
   }
@@ -319,28 +409,43 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
           <thead>
             <tr>
               <th>Task / program</th>
-              <th>Owner</th>
-              <th>Due date</th>
               <th>Status</th>
+              <th>Due date</th>
+              <th>Owner</th>
+              {currentProgram && <th>Instructor</th>}
               <th />
             </tr>
           </thead>
           <tbody>
             {list.map((t) => {
-              const p = programs.find((p) => p.id === t.programId);
-              const owner = users.find((u) => u.id === t.owner);
+              const p = allPrograms.find((p) => p.id === t.programId);
+              const owner = availableUsers.find((u) => u.id === t.owner);
               return (
-                <tr key={t.id}>
+                <tr
+                  key={t.id}
+                  className="task-row"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Open ${t.name}`}
+                  onClick={() => setEditing(t.id)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      setEditing(t.id);
+                    }
+                  }}
+                >
                   <td>
-                    <button
-                      className="task-title"
-                      onClick={() => setEditing(t.id)}
-                    >
-                      {t.name}
-                    </button>
+                    <span className="task-title">{t.name}</span>
                     <small>
                       {p?.name} <span className="muted-dot">·</span> {t.phase}
                     </small>
+                  </td>
+                  <td>
+                    <Badge task={t} />
+                  </td>
+                  <td className={overdue(t) ? "overdue-text" : ""}>
+                    {dateLabel(t.due)}
                   </td>
                   <td>
                     {owner ? (
@@ -354,21 +459,11 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                       <span className="unassigned">Unassigned</span>
                     )}
                   </td>
-                  <td className={overdue(t) ? "overdue-text" : ""}>
-                    {dateLabel(t.due)}
-                    <small>{new Date(t.due + "T12:00:00").getFullYear()}</small>
-                  </td>
+                  {currentProgram && <td className="instructor-cell">{t.instructor?.name || "—"}</td>}
                   <td>
-                    <Badge task={t} />
-                  </td>
-                  <td>
-                    <button
-                      className="icon-button"
-                      aria-label={`Open ${t.name}`}
-                      onClick={() => setEditing(t.id)}
-                    >
+                    <span className="icon-button" aria-hidden="true">
                       <ChevronRight size={17} />
-                    </button>
+                    </span>
                   </td>
                 </tr>
               );
@@ -409,6 +504,9 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
             { name: "Dashboard", icon: LayoutDashboard },
             { name: "All Projects", icon: Layers },
             { name: "My Tasks", icon: CheckSquare },
+            { name: "Templates", icon: Layers },
+            { name: "Archive History", icon: Layers },
+            { name: "Roles & Permissions", icon: UserRoundCog },
           ]
             .filter(
               (n) =>
@@ -456,6 +554,14 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                   "Reset all browser-local demo changes and restore the sample programs?",
                 )
               ) {
+                if (demo)
+                  void demoAttachments()
+                    .clear()
+                    .catch(() => {
+                      setStorageWarning(
+                        "Demo files could not be cleared from browser storage.",
+                      );
+                    });
                 setStore(initialStore());
                 navigate("Dashboard");
                 setToast("Sample workspace restored");
@@ -470,13 +576,33 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
       <div className="main-wrap">
         <header className="topbar">
           <div className="breadcrumb">
-            Workspace <ChevronRight size={13} />
-            <span>{page}</span>
-            {currentProgram && (
+            <button className="breadcrumb-link" onClick={() => navigate("Dashboard")}>
+              Workspace
+            </button>
+            <ChevronRight size={13} />
+            {currentProgram ? (
               <>
+                <button
+                  className="breadcrumb-link"
+                  onClick={() =>
+                    navigate(
+                      currentProgram.archivedAt
+                        ? "Archive History"
+                        : "All Projects",
+                    )
+                  }
+                >
+                  {currentProgram.archivedAt
+                    ? "Archive History"
+                    : admin
+                      ? "All Projects"
+                      : "My Programs"}
+                </button>
                 <ChevronRight size={13} />
                 <span>Program details</span>
               </>
+            ) : (
+              <span>{page}</span>
             )}
           </div>
           <div className="user-switch">
@@ -490,7 +616,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
               value={userId}
               onChange={(e) => changeUser(e.target.value)}
             >
-              {users
+              {availableUsers
                 .filter((u) => u.active)
                 .map((u) => (
                   <option key={u.id} value={u.id}>
@@ -522,6 +648,8 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                     ? "YOUR PROGRAMS, IN VIEW"
                     : page === "My Tasks"
                       ? "A LITTLE CLARITY FOR YOUR DAY"
+                      : page === "Roles & Permissions"
+                        ? "TEAM ACCESS"
                       : "THE BIG PICTURE"}
               </div>
               <h1>
@@ -531,38 +659,87 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                     ? `Good to see you, ${user.name.split(" ")[0]}.`
                     : page === "My Tasks"
                       ? "My tasks"
+                      : page === "Archive History"
+                        ? "Archive history"
+                      : page === "Roles & Permissions"
+                        ? "Roles & permissions"
                       : page === "Team Tasks"
                         ? "Team tasks"
                         : page === "Needs attention"
                           ? "Needs attention"
-                          : admin
-                            ? "All projects"
-                            : "My programs"}
+                          : page === "Templates"
+                            ? "Templates"
+                            : admin
+                              ? "All projects"
+                              : "My programs"}
               </h1>
               <p>
                 {currentProgram
-                  ? `${currentProgram.type} · ${currentProgram.city}, ${currentProgram.state} · Day 1: ${dateLabel(currentProgram.start)}`
+                  ? `${currentProgram.type} · ${programLocation(currentProgram)} · Day 1: ${dateLabel(currentProgram.start)}`
                   : page === "Dashboard"
                     ? admin
                       ? "Here’s what’s happening across your swim programs."
                       : "Your work, your programs, and the next steps that matter."
                     : page === "My Tasks"
                       ? `Your assigned work across programs. Viewing as ${user.name}.`
+                      : page === "Archive History"
+                        ? "Completed and archived projects remain available with their full task records."
+                      : page === "Roles & Permissions"
+                        ? "Manage who can enter the workspace, what work they represent, and which projects they can access."
                       : page === "Needs attention"
                         ? "Overdue and unassigned work across programs."
                         : page === "Team Tasks"
                           ? "Manage tasks across all programs."
-                          : "A shared view of every program, from preparation to follow-up."}
+                          : page === "Templates"
+                            ? "Manage reusable program task plans."
+                            : "A shared view of every program, from preparation to follow-up."}
               </p>
             </div>
-            {admin && (
-              <button className="primary" onClick={() => setCreate(true)}>
+            {admin &&
+              page !== "Archive History" &&
+              page !== "Roles & Permissions" &&
+              !currentProgram?.archivedAt && (
+              <button
+                className="primary"
+                onClick={() =>
+                  currentProgram ? setAddingTask(true) : setCreate(true)
+                }
+              >
                 <Plus size={17} />
-                Create program
+                {currentProgram ? "Add task" : "Create program"}
               </button>
             )}
           </div>
-          {page === "Dashboard" && !selected ? (
+          {!currentProgram && page !== "Templates" && page !== "My Tasks" && (
+            <LocationControls
+              programs={allowedPrograms}
+              value={location}
+              onChange={(value) => {
+                setLocation(value);
+                setProjectFilter("all");
+              }}
+            />
+          )}
+          {page === "Templates" && admin ? (
+            <Templates
+              templates={store.templates ?? profiles}
+              onDelete={(id) => {
+                if (!admin) return;
+                setStore((current) =>
+                  current ? deleteTemplate(current, id, profiles) : current,
+                );
+                setToast(
+                  "Template deleted. Existing programs kept their tasks.",
+                );
+              }}
+              onSave={(template) => {
+                setStore((current) =>
+                  current ? saveTemplate(current, template) : current,
+                );
+                setToast("Template saved");
+              }}
+            />
+          ) : page === "Dashboard" && !selected ? (
             <>
               <div className="home-filter">
                 <label htmlFor="home-program">Program</label>
@@ -574,7 +751,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                   <option value="all">
                     {admin ? "All programs" : "All my programs"}
                   </option>
-                  {allowedPrograms.map((p) => (
+                  {locatedPrograms.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name}
                     </option>
@@ -611,7 +788,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                   },
                   {
                     label: admin ? "Active programs" : "My active programs",
-                    value: allowedPrograms.filter(
+                    value: locatedPrograms.filter(
                       (p) =>
                         (projectFilter === "all" || p.id === projectFilter) &&
                         progress(scope.filter((t) => t.programId === p.id)) <
@@ -862,7 +1039,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                       Programs in motion{" "}
                       <span className="count">
                         {
-                          allowedPrograms.filter(
+                          locatedPrograms.filter(
                             (p) =>
                               projectFilter === "all" || p.id === projectFilter,
                           ).length
@@ -879,13 +1056,19 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                     <ArrowUpRight size={16} />
                   </button>
                 </div>
+                {!locatedPrograms.length && (
+                  <div className="empty">
+                    <h3>No matching programs</h3>
+                    <p>Clear the location filters to see more programs.</p>
+                  </div>
+                )}
                 <div className="program-grid">
-                  {allowedPrograms
+                  {locatedPrograms
                     .filter(
                       (p) => projectFilter === "all" || p.id === projectFilter,
                     )
                     .slice(0, 3)
-                    .map((p, i) => {
+                    .map((p) => {
                       const list = scope.filter((t) => t.programId === p.id),
                         pct = progress(list);
                       return (
@@ -902,8 +1085,8 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                               className="program-photo"
                               src={
                                 p.type === "Swim Safely Series"
-                                  ? "/brand/swim-safely.jpg"
-                                  : "/brand/learn-to-swim.jpg"
+                                  ? "/brand/program-swim-safely.webp"
+                                  : "/brand/program-learn-swim.webp"
                               }
                               alt=""
                               onError={(e) => {
@@ -923,7 +1106,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                             <h3>{p.name}</h3>
                             <p>
                               <MapPin size={13} />
-                              {p.city}, {p.state}
+                              {programLocation(p)}
                               <span>·</span>
                               <CalendarDays size={13} />
                               {dateLabel(p.start)}
@@ -942,7 +1125,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                                 {admin ? "tasks" : "assigned tasks"} complete
                               </span>
                               <span className="avatar-stack">
-                                {users
+                                {availableUsers
                                   .filter((u) =>
                                     list.some((t) => t.owner === u.id),
                                   )
@@ -964,7 +1147,14 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                 </div>
               </section>
             </>
-          ) : page === "All Projects" && !selected ? (
+          ) : page === "Roles & Permissions" && !selected ? (
+            <UserManagement
+              store={store}
+              currentUser={user}
+              onChange={(next, message) => saveRecorded(next, message)}
+            />
+          ) : (page === "All Projects" || page === "Archive History") &&
+            !selected ? (
             <section className="panel">
               <div className="toolbar">
                 <label className="search">
@@ -976,20 +1166,28 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                     onChange={(e) => setQuery(e.target.value)}
                   />
                 </label>
-                <label>
-                  Programs{" "}
-                  <select
-                    aria-label="Filter programs"
-                    value={
-                      filter === "Active programs" ? filter : "All programs"
-                    }
-                    onChange={(e) => setFilter(e.target.value)}
-                  >
-                    <option>All programs</option>
-                    <option>Active programs</option>
-                  </select>
-                </label>
+                {page === "All Projects" && (
+                  <label>
+                    Programs{" "}
+                    <select
+                      aria-label="Filter programs"
+                      value={
+                        filter === "Active programs" ? filter : "All programs"
+                      }
+                      onChange={(e) => setFilter(e.target.value)}
+                    >
+                      <option>All programs</option>
+                      <option>Active programs</option>
+                    </select>
+                  </label>
+                )}
               </div>
+              {!visiblePrograms.length && (
+                <div className="empty">
+                  <h3>No matching programs</h3>
+                  <p>Try clearing location filters or changing your search.</p>
+                </div>
+              )}
               <div className="table-scroll">
                 <table>
                   <thead>
@@ -997,99 +1195,113 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                       <th>Program</th>
                       <th>Location</th>
                       <th>Day 1</th>
-                      <th>Task progress</th>
-                      <th>Next deadline</th>
+                      {page === "Archive History" ? (
+                        <>
+                          <th>Completion at archive</th>
+                          <th>Verified on time</th>
+                          <th>Archived</th>
+                        </>
+                      ) : (
+                        <>
+                          <th>Task progress</th>
+                          <th>Next deadline</th>
+                        </>
+                      )}
                       <th />
                     </tr>
                   </thead>
                   <tbody>
-                    {allowedPrograms
-                      .filter(
-                        (p) =>
-                          (projectFilter === "all" || p.id === projectFilter) &&
-                          (filter !== "Active programs" ||
-                            progress(
-                              scope.filter((t) => t.programId === p.id),
-                            ) < 100) &&
-                          `${p.name} ${p.city} ${p.state}`
-                            .toLowerCase()
-                            .includes(query.toLowerCase()),
-                      )
-                      .map((p) => {
-                        const list = scope.filter((t) => t.programId === p.id),
+                    {visiblePrograms.map((p) => {
+                        const list = allTasks.filter((t) => t.programId === p.id),
+                          metrics = completionMetrics(list),
                           next = list
                             .filter((t) => t.status !== "Done")
                             .sort((a, b) => a.due.localeCompare(b.due))[0];
                         return (
-                          <tr key={p.id}>
+                          <tr
+                            key={p.id}
+                            className="project-row"
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`View ${p.name}`}
+                            onClick={() => openProgram(p.id)}
+                            onKeyDown={(event) => {
+                              if (event.key === "Enter" || event.key === " ") {
+                                event.preventDefault();
+                                openProgram(p.id);
+                              }
+                            }}
+                          >
                             <td>
-                              <button
-                                className="task-title"
-                                onClick={() => openProgram(p.id)}
-                              >
-                                {p.name}
-                              </button>
+                              <span className="task-title">{p.name}</span>
                               <small>{p.type}</small>
+                              {p.archivedAt && <small>Archived</small>}
                             </td>
                             <td>
                               {p.city}, {p.state}
                             </td>
                             <td>
                               {dateLabel(p.start)}
-                              <small>{p.start.slice(0, 4)}</small>
                             </td>
+                            {page === "Archive History" ? (
+                              <>
+                                <td className="archive-metric">
+                                  <strong>{metrics.completion}%</strong>
+                                  <small>{metrics.done} / {metrics.total} tasks</small>
+                                </td>
+                                <td className="archive-metric">
+                                  <strong>{metrics.onTimeRate === null ? "—" : `${metrics.onTimeRate}%`}</strong>
+                                  <small>{metrics.onTime} / {metrics.known} verified · {metrics.unknown} unavailable</small>
+                                </td>
+                                <td>{p.archivedAt ? new Date(p.archivedAt).toLocaleDateString() : "—"}</td>
+                              </>
+                            ) : (
+                              <>
+                                <td>
+                                  <div className="mini-progress">
+                                    <div className="progress-track">
+                                      <div style={{ width: `${progress(list)}%` }} />
+                                    </div>
+                                    <span>{progress(list)}%</span>
+                                  </div>
+                                  <small>{metrics.done} / {metrics.total} complete</small>
+                                </td>
+                                <td>{next ? dateLabel(next.due) : "All tasks completed"}</td>
+                              </>
+                            )}
                             <td>
-                              <div className="mini-progress">
-                                <div className="progress-track">
-                                  <div
-                                    style={{ width: `${progress(list)}%` }}
-                                  />
-                                </div>
-                                <span>{progress(list)}%</span>
-                              </div>
-                              <small>
-                                {list.filter((t) => t.status === "Done").length}{" "}
-                                / {list.length} complete
-                              </small>
-                            </td>
-                            <td>
-                              {next
-                                ? dateLabel(next.due)
-                                : "All tasks completed"}
-                            </td>
-                            <td>
-                              <button
-                                className="icon-button"
-                                aria-label={`View ${p.name}`}
-                                onClick={() => openProgram(p.id)}
-                              >
+                              <span className="icon-button" aria-hidden="true">
                                 <ArrowUpRight size={18} />
-                              </button>
+                              </span>
                             </td>
                           </tr>
                         );
                       })}
                   </tbody>
                 </table>
+                {!visiblePrograms.length && (
+                  <div className="empty">
+                    <Layers />
+                    <h3>No projects here</h3>
+                    <p>
+                      {page === "Archive History"
+                        ? "Archived projects will appear here."
+                        : "Try another search or filter."}
+                    </p>
+                  </div>
+                )}
               </div>
             </section>
           ) : (
             <>
               {currentProgram && (
                 <div className="detail-summary">
-                  <button
-                    className="text-button"
-                    onClick={() => navigate("All Projects")}
-                  >
-                    ← All projects
-                  </button>
                   <span>
-                    {
+                    {currentProgram.templateName ??
                       profiles.find((f) => f.id === currentProgram.profileId)
-                        ?.name
-                    }
+                        ?.name}
                   </span>
-                  {admin && (
+                  {admin && !currentProgram.archivedAt && (
                     <button
                       className="primary"
                       onClick={() => setAddingTask(true)}
@@ -1098,9 +1310,25 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                       Add task
                     </button>
                   )}
-                  {admin && (
-                    <label>
-                      Card color{" "}
+                  {admin && !currentProgram.archivedAt && (
+                    <div className="template-actions">
+                      <button
+                        className="secondary"
+                        onClick={() => setEditingProgram(currentProgram)}
+                      >
+                        Edit program
+                      </button>
+                      <button
+                        className="danger"
+                        onClick={() => setDeletingProgram(currentProgram)}
+                      >
+                        Delete program
+                      </button>
+                    </div>
+                  )}
+                  {admin && !currentProgram.archivedAt && (
+                    <label className="color-control">
+                      <span>Card color</span>
                       <select
                         aria-label="Program card color"
                         value={currentProgram.color || ""}
@@ -1128,66 +1356,81 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
                       </select>
                     </label>
                   )}
+                  {admin && !currentProgram.archivedAt && (
+                    <button
+                      className="text-button archive-project-action"
+                      onClick={archiveCurrent}
+                    >
+                      Archive project
+                    </button>
+                  )}
                   <strong>
-                    {progress(scope.filter((t) => t.programId === selected))}%
+                    {progress(allTasks.filter((t) => t.programId === selected))}%
                     complete
                   </strong>
                 </div>
               )}
-              <section className="panel">
-                <div className="toolbar">
-                  <label className="search">
-                    <Search size={16} />
-                    <input
-                      aria-label="Search tasks"
-                      placeholder="Search tasks or programs…"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                    />
-                  </label>
-                  {!currentProgram && (
-                    <select
-                      aria-label="Filter by project"
-                      value={projectFilter}
-                      onChange={(e) => setProjectFilter(e.target.value)}
-                    >
-                      <option value="all">All projects</option>
-                      {programs
-                        .filter(
-                          (p) =>
-                            admin ||
-                            tasks.some(
-                              (t) => t.programId === p.id && t.owner === userId,
-                            ),
-                        )
-                        .map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.name}
-                          </option>
-                        ))}
-                    </select>
-                  )}
-                  <select
-                    aria-label="Filter tasks"
-                    value={filter}
-                    onChange={(e) => setFilter(e.target.value)}
-                  >
-                    {[
-                      "All tasks",
-                      "Not started",
-                      "In progress",
-                      "Done",
-                      "Overdue",
-                      "Due this week",
-                      "Needs attention",
-                      ...(admin ? ["Unassigned"] : []),
-                    ].map((f) => (
-                      <option key={f}>{f}</option>
-                    ))}
-                  </select>
-                </div>
-                {taskTable(visibleTasks)}
-              </section>
+              {currentProgram && (
+                <>
+                  <CompletionSummary
+                    tasks={allTasks.filter(
+                      (task) => task.programId === currentProgram.id,
+                    )}
+                  />
+                  <div className="detail-actions">
+                    {currentProgram.archivedAt && (
+                      <p>
+                        Archived {new Date(currentProgram.archivedAt).toLocaleString()}
+                      </p>
+                    )}
+                    <div className="view-toggle" aria-label="Project detail view">
+                      {(["Tasks", "History"] as const).map((view) => (
+                        <button
+                          key={view}
+                          className="secondary"
+                          aria-pressed={detailView === view}
+                          onClick={() => setDetailView(view)}
+                        >
+                          {view}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+              {currentProgram && detailView === "History" ? (
+                <ProjectHistory store={store} programId={currentProgram.id} />
+              ) : page === "My Tasks" ? (
+                <MyTaskFilters
+                  tasks={scopedTasks}
+                  programs={taskPrograms}
+                  value={{ location, program: projectFilter, status: filter, query }}
+                  onChange={(next) => {
+                    setLocation(next.location);
+                    setProjectFilter(next.program);
+                    setFilter(next.status);
+                    setQuery(next.query);
+                  }}
+                  onOpen={setEditing}
+                  renderList={taskTable}
+                />
+              ) : (
+                <section className="panel">
+                  <TaskFilterControls
+                    value={taskFilters}
+                    onChange={(next) => {
+                      setTaskFilters(next);
+                      setQuery("");
+                      setFilter("All tasks");
+                      setProjectFilter("all");
+                    }}
+                    programs={taskPrograms}
+                    admin={admin}
+                    count={visibleTasks.length}
+                  />
+                  {taskTable(visibleTasks)}
+                </section>
+              )}
             </>
           )}
           <footer>
@@ -1208,8 +1451,50 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
           </footer>
         </main>
       </div>
+      {editingProgram && admin && (
+        <CreateProgram
+          program={editingProgram}
+          users={availableUsers}
+          templates={store.templates ?? profiles}
+          onClose={() => setEditingProgram(null)}
+          onConfirm={(program) => {
+            setStore(
+              (current) =>
+                current && {
+                  ...current,
+                  programs: current.programs.map((item) =>
+                    item.id === program.id ? program : item,
+                  ),
+                },
+            );
+            setEditingProgram(null);
+            setToast("Program updated");
+          }}
+        />
+      )}
+      {deletingProgram && admin && (
+        <DeleteConfirmation
+          title={`Delete program “${deletingProgram.name}”?`}
+          description={`This removes the program and its ${tasks.filter((task) => task.programId === deletingProgram.id).length} project tasks from this workspace.`}
+          action="Delete program"
+          onCancel={() => setDeletingProgram(null)}
+          onConfirm={() => {
+            const id = deletingProgram.id;
+            setStore((current) =>
+              current ? deleteProgram(current, id) : current,
+            );
+            setDeletingProgram(null);
+            setEditing(null);
+            setAddingTask(false);
+            navigate("All Projects");
+            setToast("Program and its tasks deleted");
+          }}
+        />
+      )}
       {create && admin && (
         <CreateProgram
+          templates={store.templates ?? profiles}
+          users={availableUsers}
           onClose={() => setCreate(false)}
           onConfirm={(p, generated) => {
             setStore((s) =>
@@ -1238,13 +1523,20 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
           }}
         />
       )}
-      {editTask && (admin || editTask.owner === userId) && (
+      {editTask && canAccessProgram(user, editTask.programId) && (admin || editTask.owner === userId) && (
         <TaskDialog
           key={editTask.id}
+          signedIn={signedIn}
+          demo={demo}
           task={editTask}
-          tasks={tasks}
-          program={programs.find((p) => p.id === editTask.programId)!}
+          tasks={allTasks}
+          program={allPrograms.find((p) => p.id === editTask.programId)!}
           admin={admin}
+          users={availableUsers}
+          readOnly={Boolean(
+            allPrograms.find((p) => p.id === editTask.programId)?.archivedAt
+          )}
+          error={storageWarning}
           onClose={() => setEditing(null)}
           onSave={updateTask}
           onDelete={deleteTask}
@@ -1253,6 +1545,7 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
       {addingTask && admin && currentProgram && (
         <AddTaskDialog
           program={currentProgram}
+          users={availableUsers}
           onClose={() => setAddingTask(false)}
           onSave={(task) => {
             setStore((s) => (s ? { ...s, tasks: [...s.tasks, task] } : s));
@@ -1271,20 +1564,31 @@ export default function Home({ storageKey = KEY }: { storageKey?: string }) {
   );
 }
 function CreateProgram({
+  templates,
+  program,
+  users,
   onClose,
   onConfirm,
 }: {
+  users: User[];
   onClose: () => void;
   onConfirm: (p: Program, t: Task[]) => void;
+  templates: Profile[];
+  program?: Program;
 }) {
-  const [name, setName] = useState(""),
-    [type, setType] = useState<ProgramType>("Swim Safely Series"),
-    [city, setCity] = useState(""),
-    [state, setState] = useState("WA"),
-    [start, setStart] = useState(today()),
-    [color, setColor] = useState(""),
+  const [name, setName] = useState(program?.name ?? ""),
+    [type, setType] = useState<ProgramType>(
+      program?.type ?? "Swim Safely Series",
+    ),
+    [city, setCity] = useState(program?.city ?? ""),
+    [region, setRegion] = useState(program?.region ?? ""),
+    [state, setState] = useState(program?.state ?? ""),
+    [start, setStart] = useState(program?.start ?? today()),
+    [color, setColor] = useState(program?.color ?? ""),
     [formError, setFormError] = useState(""),
-    [profileId, setProfileId] = useState("college"),
+    [profileId, setProfileId] = useState(
+      templates.find((item) => item.type === "Swim Safely Series")?.id ?? "",
+    ),
     [draft, setDraft] = useState<{ p: Program; t: Task[] } | null>(null);
   return (
     <div
@@ -1302,19 +1606,25 @@ function CreateProgram({
         <div className="modal-header">
           <div>
             <div className="eyebrow">
-              {draft
-                ? "STEP 2 OF 2 · REVIEW YOUR PLAN"
-                : "STEP 1 OF 2 · PROGRAM DETAILS"}
+              {program
+                ? "PROGRAM DETAILS"
+                : draft
+                  ? "STEP 2 OF 2 · REVIEW YOUR PLAN"
+                  : "STEP 1 OF 2 · PROGRAM DETAILS"}
             </div>
             <h2 id="create-title">
-              {draft
-                ? "A head start for your program."
-                : "Let’s set up a program."}
+              {program
+                ? "Edit program"
+                : draft
+                  ? "A head start for your program."
+                  : "Let’s set up a program."}
             </h2>
             <p>
-              {draft
-                ? "Adjust owners and deadlines before confirming."
-                : "A few details. A reusable plan. Less manual work."}
+              {program
+                ? "Update the program details. Existing task deadlines stay as scheduled."
+                : draft
+                  ? "Adjust owners and deadlines before confirming."
+                  : "A few details. A reusable plan. Less manual work."}
             </p>
           </div>
           <button
@@ -1334,24 +1644,40 @@ function CreateProgram({
                 setFormError("Enter a valid Day 1 date between 2000 and 2100.");
                 return;
               }
-              setFormError("");
-              const p: Program = {
-                id: crypto.randomUUID(),
+              const stateValue = state.trim();
+              const fields = {
                 name: name.trim(),
                 type,
                 city: city.trim(),
-                state: state.trim().toUpperCase(),
+                state: /^[a-z]{2}$/i.test(stateValue)
+                  ? stateValue.toUpperCase()
+                  : stateValue,
+                region: region.trim() || undefined,
                 start,
+                color: color || undefined,
+              };
+              if (program) {
+                onConfirm({ ...program, ...fields }, []);
+                return;
+              }
+              const template = templates.find(
+                (item) => item.id === profileId && item.type === type,
+              );
+              if (!template) {
+                setFormError("Choose a saved template for this program type.");
+                return;
+              }
+              setFormError("");
+              const p: Program = {
+                id: crypto.randomUUID(),
+                ...fields,
                 siteId: crypto.randomUUID(),
                 profileId,
-                color: color || undefined,
+                templateName: template.name,
               };
               setDraft({
                 p,
-                t: generateTasks(
-                  p,
-                  profiles.find((f) => f.id === profileId)!,
-                ),
+                t: generateTasks(p, template, users),
               });
             }}
           >
@@ -1374,19 +1700,26 @@ function CreateProgram({
                   onChange={(e) => {
                     const v = e.target.value as ProgramType;
                     setType(v);
-                    setProfileId(profiles.find((p) => p.type === v)!.id);
+                    setProfileId(templates.find((p) => p.type === v)?.id ?? "");
                   }}
                 >
                   <option>Swim Safely Series</option>
                   <option>Learn-to-Swim</option>
                 </select>
               </label>
+              <label>
+                Region (optional)
+                <input
+                  value={region}
+                  maxLength={100}
+                  onChange={(e) => setRegion(e.target.value)}
+                />
+              </label>
               <div className="form-row">
                 <label>
                   City
                   <input
-                    required
-                    pattern=".*\S.*"
+                    maxLength={100}
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     placeholder="Seattle"
@@ -1395,9 +1728,7 @@ function CreateProgram({
                 <label>
                   State
                   <input
-                    required
-                    pattern="[A-Za-z]{2}"
-                    maxLength={2}
+                    maxLength={100}
                     value={state}
                     onChange={(e) => setState(e.target.value)}
                     placeholder="WA"
@@ -1414,26 +1745,33 @@ function CreateProgram({
                   value={start}
                   onChange={(e) => setStart(e.target.value)}
                 />
-                <small>
-                  Defaults to today. Choose the actual start date; past template
-                  deadlines will be flagged for review.
-                </small>
+                {!program && (
+                  <small>
+                    Defaults to today. Choose the actual start date; past
+                    template deadlines will be flagged for review.
+                  </small>
+                )}
               </label>
-              <label>
-                Site / task profile
-                <select
-                  value={profileId}
-                  onChange={(e) => setProfileId(e.target.value)}
-                >
-                  {profiles
-                    .filter((p) => p.type === type)
-                    .map((p) => (
-                      <option value={p.id} key={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                </select>
-              </label>
+              {!program && (
+                <label>
+                  Task template
+                  <select
+                    value={profileId}
+                    onChange={(e) => setProfileId(e.target.value)}
+                  >
+                    {!profileId && (
+                      <option value="">No saved template for this type</option>
+                    )}
+                    {templates
+                      .filter((p) => p.type === type)
+                      .map((p) => (
+                        <option value={p.id} key={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              )}
               <label>
                 Program card color
                 <select
@@ -1448,21 +1786,29 @@ function CreateProgram({
                 </select>
               </label>
               {formError && <p role="alert">{formError}</p>}
-              <div className="assumption">
-                <Info size={17} />
-                <span>
-                  Sample profiles use illustrative tasks and calendar-day
-                  offsets from Day 1. NMU’s actual templates still need
-                  validation.
-                </span>
-              </div>
+              {!program && (
+                <div className="assumption">
+                  <Info size={17} />
+                  <span>
+                    Sample profiles use illustrative tasks and calendar-day
+                    offsets from Day 1. NMU’s actual templates still need
+                    validation.
+                  </span>
+                </div>
+              )}
             </div>
             <div className="modal-footer">
               <button type="button" className="secondary" onClick={onClose}>
                 Cancel
               </button>
               <button type="submit" className="primary">
-                Generate task plan <ArrowRight size={16} />
+                {program ? (
+                  "Save program"
+                ) : (
+                  <>
+                    Generate task plan <ArrowRight size={16} />
+                  </>
+                )}
               </button>
             </div>
           </form>
@@ -1588,6 +1934,7 @@ function CreateProgram({
                       draft.p.id,
                       { name: "New task", due: draft.p.start },
                       crypto.randomUUID(),
+                      users,
                     ),
                   ],
                 })
@@ -1618,26 +1965,52 @@ function CreateProgram({
     </div>
   );
 }
+type TaskChanges = Pick<Task, "status" | "notes" | "resourceUrls"> & {
+  details?: Pick<
+    Task,
+    "name" | "description" | "due" | "owner" | "role" | "phase" | "instructor"
+  >;
+};
+
 function TaskDialog({
+  signedIn,
+  demo,
   task,
   tasks,
   program,
   admin,
+  users,
+  readOnly,
+  error: saveError,
   onClose,
   onSave,
   onDelete,
 }: {
+  signedIn: boolean;
+  demo: boolean;
   task: Task;
   tasks: Task[];
   program: Program;
   admin: boolean;
+  users: User[];
+  readOnly: boolean;
+  error?: string;
   onClose: () => void;
-  onSave: (id: string, s: Status, n: string, o?: string) => void;
+  onSave: (id: string, changes: TaskChanges) => void;
   onDelete: (id: string) => void;
 }) {
   const [status, setStatus] = useState(task.status),
     [notes, setNotes] = useState(task.notes),
     [owner, setOwner] = useState(task.owner);
+  const [name, setName] = useState(task.name);
+  const [description, setDescription] = useState(task.description ?? "");
+  const [due, setDue] = useState(task.due);
+  const [instructor, setInstructor] = useState(task.instructor?.name ?? "");
+  const [role, setRole] = useState(task.role);
+  const [phase, setPhase] = useState(task.phase);
+  const [links, setLinks] = useState((task.resourceUrls ?? []).join("\n"));
+  const [error, setError] = useState("");
+  const [confirmDelete, setConfirmDelete] = useState(false);
   return (
     <div
       className="overlay"
@@ -1668,14 +2041,43 @@ function TaskDialog({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            onSave(task.id, status, notes, owner);
+            if (confirmDelete || readOnly) return;
+            if (admin && (!name.trim() || !validProgramStart(due))) {
+              setError("Enter a task title and valid deadline.");
+              return;
+            }
+            try {
+              const urls = resourceUrls(links);
+              onSave(task.id, {
+                status,
+                notes,
+                resourceUrls: urls,
+                details: admin
+                  ? {
+                      name: name.trim(),
+                      description: description.trim(),
+                      due,
+                      owner,
+                      role: role.trim(),
+                      phase,
+                      instructor: instructor.trim()
+                        ? { name: instructor.trim() }
+                        : undefined,
+                    }
+                  : undefined,
+              });
+            } catch (err) {
+              setError(
+                err instanceof Error ? err.message : "Check the resource URLs.",
+              );
+            }
           }}
         >
           <div className="form-body">
             <div className="task-facts">
               <span>
                 <CalendarDays size={16} />
-                {dateLabel(task.due)}, {task.due.slice(0, 4)}
+                {dateLabel(task.due)}
               </span>
               <span>
                 <Users size={16} />
@@ -1685,7 +2087,13 @@ function TaskDialog({
             <p className="muted">
               {task.role} · {task.phase}
             </p>
-            {admin && (
+            {(error || saveError) && <p role="alert">{error || saveError}</p>}
+            {readOnly && (
+              <p className="archive-notice">
+                This archived task is read-only so its project history stays intact.
+              </p>
+            )}
+            {admin && !readOnly && (
               <label>
                 Assigned to
                 <select
@@ -1704,18 +2112,107 @@ function TaskDialog({
                 </select>
               </label>
             )}
-            <section className="task-description">
-              <h3>What to do</h3>
-              <p>
-                {task.description ||
-                  taskDescriptions[task.stepId] ||
-                  "Review the task requirements and use notes to record progress and questions."}
-              </p>
-              <small>Illustrative instructions for sponsor feedback.</small>
-            </section>
+            {admin && !readOnly ? (
+              <>
+                <label>
+                  Task title
+                  <input
+                    required
+                    maxLength={160}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                  />
+                </label>
+                <label>
+                  What to do
+                  <textarea
+                    rows={3}
+                    maxLength={4000}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                  />
+                </label>
+                <label>
+                  Deadline
+                  <input
+                    required
+                    type="date"
+                    value={due}
+                    onChange={(e) => setDue(e.target.value)}
+                  />
+                </label>
+                <label>
+                  Assigned role
+                  <input
+                    maxLength={100}
+                    value={role}
+                    onChange={(e) => setRole(e.target.value)}
+                  />
+                </label>
+                <label>
+                  Phase
+                  <select
+                    value={phase}
+                    onChange={(e) => setPhase(e.target.value)}
+                  >
+                    {["Before program", "During program", "After program"].map(
+                      (item) => (
+                        <option key={item}>{item}</option>
+                      ),
+                    )}
+                  </select>
+                </label>
+                <label>
+                  Instructor name
+                  <input
+                    maxLength={160}
+                    value={instructor}
+                    onChange={(e) => setInstructor(e.target.value)}
+                  />
+                </label>
+              </>
+            ) : (
+              <section className="task-description">
+                <h3>What to do</h3>
+                <p>
+                  {task.description ||
+                    "Review the task requirements and record progress in the notes."}
+                </p>
+                {task.instructor && <p>Instructor: {task.instructor.name}</p>}
+              </section>
+            )}
+            <label>
+              Resource links
+              <textarea
+                readOnly={readOnly}
+                rows={3}
+                value={links}
+                maxLength={12000}
+                onChange={(e) => setLinks(e.target.value)}
+                placeholder="https://example.com/resource"
+              />
+              <small>
+                Enter one HTTP or HTTPS URL per line. Remove a line to delete
+                its link.
+              </small>
+            </label>
+            {!!task.resourceUrls?.length && (
+              <ul className="task-resource-list">
+                {task.resourceUrls.map((url) => (
+                  <li key={url}>
+                    <a href={url} target="_blank" rel="noreferrer">
+                      {url}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {!readOnly && <TaskAttachments taskId={task.id} signedIn={signedIn} demo={demo} />}
+            {(error || saveError) && <p role="alert">{error || saveError}</p>}
             <label>
               Status
               <select
+                disabled={readOnly}
                 value={status}
                 onChange={(e) => setStatus(e.target.value as Status)}
               >
@@ -1727,6 +2224,7 @@ function TaskDialog({
             <label>
               Task notes
               <textarea
+                disabled={readOnly}
                 aria-label="Task notes"
                 rows={5}
                 value={notes}
@@ -1735,8 +2233,8 @@ function TaskDialog({
                 placeholder="Add progress, questions, decisions, or a handoff note…"
               />
               <small>
-                {notes.length}/4000 characters · Editable; saves with Save
-                changes.
+                {notes.length}/4000 characters
+                {readOnly ? " · Archived record" : " · Editable; saves with Save changes."}
               </small>
             </label>
             <div className="dependencies">
@@ -1759,32 +2257,61 @@ function TaskDialog({
                 reschedule work.
               </small>
             </div>
-            {task.completedBy && (
+            {task.status === "Done" && (
               <p className="muted">
                 Completed by{" "}
                 {users.find((u) => u.id === task.completedBy)?.name}{" "}
                 {task.completedAt &&
-                  `on ${new Date(task.completedAt).toLocaleDateString()}`}
+                  `on ${new Date(task.completedAt).toLocaleString()}`}
               </p>
             )}
           </div>
-          <div className="modal-footer">
-            <button type="button" className="secondary" onClick={onClose}>
-              Cancel
-            </button>
-            <button className="primary" type="submit">
-              Save changes
-            </button>
-            {admin && (
-              <button
-                type="button"
-                className="danger"
-                onClick={() => onDelete(task.id)}
-              >
-                Delete task
+          {confirmDelete ? (
+            <div
+              className="form-body"
+              role="alertdialog"
+              aria-labelledby="delete-task-title"
+            >
+              <h3 id="delete-task-title">Delete {task.name}?</h3>
+              <p>
+                This removes the task and its prerequisite references from this
+                project.
+              </p>
+              <div className="template-actions">
+                <button
+                  type="button"
+                  className="secondary"
+                  autoFocus
+                  onClick={() => setConfirmDelete(false)}
+                >
+                  Keep task
+                </button>
+                <button
+                  type="button"
+                  className="danger"
+                  onClick={() => onDelete(task.id)}
+                >
+                  Confirm deletion
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="modal-footer">
+              <button type="button" className="secondary" onClick={onClose}>
+                Cancel
               </button>
-            )}
-          </div>
+              {!readOnly && <button className="primary" type="submit">Save changes</button>}
+              {admin && !readOnly && (
+                <button
+                  type="button"
+                  className="danger"
+                  onClick={() => setConfirmDelete(true)}
+                >
+                  Delete task
+                </button>
+              )}
+            </div>
+          )}
         </form>
       </section>
     </div>
@@ -1793,10 +2320,12 @@ function TaskDialog({
 
 function AddTaskDialog({
   program,
+  users,
   onClose,
   onSave,
 }: {
   program: Program;
+  users: User[];
   onClose: () => void;
   onSave: (task: Task) => void;
 }) {
@@ -1832,6 +2361,7 @@ function AddTaskDialog({
                 program.id,
                 { name, description, due, owner, phase },
                 crypto.randomUUID(),
+                users,
               ),
             );
           }}

@@ -2,6 +2,7 @@ import { auth, authConfigured, signIn, signOut } from "@/auth";
 import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 import Workspace from "./workspace";
+import "./sign-in.css";
 export const dynamic = "force-dynamic";
 export default async function Page({
   searchParams,
@@ -13,10 +14,15 @@ export default async function Page({
   if (!session?.user)
     return (
       <main className="login-screen">
-        <section className="login-card">
-          <div className="eyebrow">NO MORE UNDER</div>
-          <h1>Welcome to your program workspace</h1>
-          <p>Sign in with your Google account to continue.</p>
+        <figure className="login-photo">
+          <img src="/brand/signin-swim.webp" alt="A swim instructor guiding children in the pool" fetchPriority="high" />
+          <figcaption>Swim Safely Series</figcaption>
+        </figure>
+        <section className="login-card" aria-labelledby="login-title">
+          <img className="login-logo" src="/brand/nmu-logo.png" alt="No More Under" width={168} />
+          <div className="eyebrow">PROGRAM WORKSPACE</div>
+          <h1 id="login-title">Welcome to your program workspace</h1>
+          <p>Plan swim programs, coordinate your team, and track what’s next.</p>
           {error && (
             <p role="alert">
               Sign-in did not complete. Please try again with a verified Google
@@ -47,8 +53,7 @@ export default async function Page({
             Explore the demo
           </a>
           <small>
-            Demo programs use fictional data. Google sign-in confirms your
-            account; workspace roles and tasks remain a local prototype.
+            Explore with sample data. Changes are saved in this browser.
           </small>
         </section>
       </main>
@@ -69,6 +74,7 @@ export default async function Page({
         </form>
       </header>
       <Workspace
+        signedIn
         key={session.user.email}
         storageKey={`nmu-account-v1:${session.user.email}`}
       />

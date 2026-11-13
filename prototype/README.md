@@ -1,6 +1,6 @@
 # NMU sponsor feedback demo
 
-Updated from Angela Qiu's angela/local-airtable-demo branch (c3d5a68). Built with Next.js, TypeScript and Tailwind CSS. See FEEDBACK-REVISION.md for the change list and image sources.
+Built from the latest shared `main` workspace, including Google sign-in and task management, with Angela's calendar and project-history work integrated on `angela/local-airtable-demo`. Built with Next.js, TypeScript and Tailwind CSS. See FEEDBACK-REVISION.md for the earlier change list and image sources.
 
 ## Run
 
@@ -54,3 +54,24 @@ Keep Airtable secrets server-side when implementing the future integration. Vali
 - The active-program dashboard link preserves the selected program. Collaborator task filters include Needs attention.
 
 Validation: `npm test`, `npm run build`, then `npm run test:auth`. OAuth end-to-end requires configured credentials and a test Google account.
+
+## November 11: Angela — Calendar, Sorting & Archive History
+
+- My Tasks: List / Calendar uses one filtered task collection, always restricted to the selected demo user's assignments. Calendar displays deadlines and a separate undated section. Previous/next month and Today never change filters. Calendar entries use a stable color for each project, while preserving any project color selected by the user.
+- Cross-project task views: AND-combined search, task status, geographic State, dependent City, Program ID and inclusive deadline range. Either endpoint is optional; date ranges exclude undated tasks. Invalid ranges show an error. The compact filter panel stays collapsed until needed and shows removable active-filter chips, Clear filters, matching counts, empty states and State/City sorting.
+- Archive project retains the full project and tasks. Archive History opens those records; archiving does not complete tasks. Project details include Tasks / History tabs.
+- History records successful actual changes to status, owner, deadline and notes, plus archive actions, with actor/time/before/after. Cancel and no-op edits generate no events. Persistence failure leaves the prior React state intact and reports an error.
+- Archive History reports outcomes at archive time rather than presenting the result as current progress. Completion rate is Done / all project tasks. Verified on-time rate is known on-time / Done tasks with usable completion timing and deadline records. Completion-record coverage is known timing / all Done tasks. Missing completion timestamps or deadlines are shown as unavailable and count as neither on-time nor late. New completion transitions capture actor, timestamp, local completion date and deadline snapshot; existing Done tasks are not backfilled from their current owners.
+
+### Integration with Yang and future Airtable work
+
+The existing shared `TaskDialog` remains the task editor for lists and calendars. Its `onSave` passes status, notes, owner and deadline to `updateTask` in `app/workspace.tsx`; administrator-only owner/deadline controls are the minimal editor addition. Keep this common save boundary when extending Yang's editor. `lib/history.ts` centralizes change detection, history reading, metrics and persistence; do not separately write events in calendar components. A future server adapter should commit task changes and history atomically before updating UI state.
+
+`lib/workspace.ts` centralizes date-only handling, filtering and calendar entry conversion. `components/MonthCalendar.tsx` renders the My Tasks month view and keeps no task copy. IDs link records. Geographic fields live on projects. No Airtable requests, external calendar sync, deployment or backend were added. Justin owns the later Airtable persistence integration.
+
+### Validation for this revision
+
+- `npm test`: 15 passing tests covering authentication configuration, existing task rules, combined and independent filters, inclusive/open date ranges, undated tasks, invalid ranges, ownership scope, same-name project IDs, State/City sorting, month boundaries, change records, persistence failures, archives and unknown completion timing.
+- `npm run build`: production compilation and TypeScript passed.
+- Browser: compact State/City filtering and active chips; calendar project colors; navigation and Today preserve filters; a calendar task opens the shared dialog; status save creates a before/after event; archive retains 10 tasks and reports 30% completion plus verified on-time and record coverage; archived task details are read-only and Archive History remains accessible.
+- Browser verification used isolated localhost port 3011 and fictional data. Seattle Swim Safely is archived in that browser's demo storage as a verification example.
