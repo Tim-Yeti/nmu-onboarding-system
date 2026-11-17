@@ -3,6 +3,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { Search } from "lucide-react";
 import MonthCalendar from "@/components/MonthCalendar";
+import EnglishDateInput from "@/components/EnglishDateInput";
 import {
   emptyFilters,
   filterTasks,
@@ -36,6 +37,7 @@ export default function MyTaskFilters({
 }) {
   const panelId = useId();
   const [open, setOpen] = useState(false);
+  const [dateReset, setDateReset] = useState(0);
   const [view, setView] = useState<"List" | "Calendar">("List");
   const [month, setMonth] = useState(() => today().slice(0, 7));
   const [dateAndSort, setDateAndSort] = useState({
@@ -153,26 +155,18 @@ export default function MyTaskFilters({
               ))}
             </select>
           </label>
-          <label>
-            Deadline from
-            <input
-              type="date"
-              value={filters.from}
-              onChange={(event) =>
-                setDateAndSort({ ...dateAndSort, from: event.target.value })
-              }
-            />
-          </label>
-          <label>
-            Deadline through
-            <input
-              type="date"
-              value={filters.to}
-              onChange={(event) =>
-                setDateAndSort({ ...dateAndSort, to: event.target.value })
-              }
-            />
-          </label>
+          <EnglishDateInput
+            key={`from-${dateReset}`}
+            label="Deadline from"
+            value={filters.from}
+            onChange={(from) => setDateAndSort({ ...dateAndSort, from })}
+          />
+          <EnglishDateInput
+            key={`through-${dateReset}`}
+            label="Deadline through"
+            value={filters.to}
+            onChange={(to) => setDateAndSort({ ...dateAndSort, to })}
+          />
           <label>
             Sort by
             <select
@@ -194,6 +188,7 @@ export default function MyTaskFilters({
               className="secondary"
               onClick={() => {
                 onChange(emptyFilters);
+                setDateReset((current) => current + 1);
                 setDateAndSort({
                   from: emptyFilters.from,
                   to: emptyFilters.to,

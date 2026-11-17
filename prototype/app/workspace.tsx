@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Templates from "./templates";
+import EnglishDateInput from "@/components/EnglishDateInput";
 import { sortTasks } from "@/lib/task-filters";
 import MyTaskFilters from "./my-task-filters";
 import { DeleteConfirmation, LocationControls } from "./program-controls";
@@ -1971,15 +1972,12 @@ function TaskDialog({
                     onChange={(e) => setDescription(e.target.value)}
                   />
                 </label>
-                <label>
-                  Deadline
-                  <input
-                    required
-                    type="date"
-                    value={due}
-                    onChange={(e) => setDue(e.target.value)}
-                  />
-                </label>
+                <EnglishDateInput
+                  label="Deadline"
+                  value={due}
+                  onChange={setDue}
+                  required
+                />
                 <label>
                   Assigned role
                   <input
@@ -2098,7 +2096,7 @@ function TaskDialog({
                 Completed by{" "}
                 {users.find((u) => u.id === task.completedBy)?.name}{" "}
                 {task.completedAt &&
-                  `on ${new Date(task.completedAt).toLocaleString()}`}
+                  `on ${new Date(task.completedAt).toLocaleString("en-US")}`}
               </p>
             )}
           </div>
@@ -2223,17 +2221,14 @@ function AddTaskDialog({
                 onChange={(e) => setDescription(e.target.value)}
               />
             </label>
-            <label>
-              Deadline
-              <input
-                required
-                type="date"
-                min="2000-01-01"
-                max="2100-12-31"
-                value={due}
-                onChange={(e) => setDue(e.target.value)}
-              />
-            </label>
+            <EnglishDateInput
+              label="Deadline"
+              value={due}
+              onChange={setDue}
+              required
+              min="2000-01-01"
+              max="2100-12-31"
+            />
             <label>
               Owner
               <select value={owner} onChange={(e) => setOwner(e.target.value)}>

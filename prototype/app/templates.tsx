@@ -354,7 +354,7 @@ export default function Templates({
                   <div className="member2-delete-section">
                     <button
                       type="button"
-                      className="member2-delete-button"
+                      className="danger member2-template-delete"
                       onClick={() => setDeleting(draft)}
                     >
                       Delete template

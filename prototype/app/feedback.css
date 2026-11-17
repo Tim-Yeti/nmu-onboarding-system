@@ -111,3 +111,20 @@
 .member2-project-details, .member2-project-details .primary,
 .member2-project-details .secondary { font-size: 14px; }
 .member2-task-list .instructor-cell { white-space: normal; max-width: 220px; }
+
+.member2-dialog .member2-template-delete { padding: 8px 12px; font-size: 13px; }
+.member2-date-field { display: grid; align-content: start; gap: 5px; min-width: 0; }
+.member2-date-control { display: flex; align-items: stretch; gap: 6px; }
+.member2-date-control input { width: 100%; min-width: 0; }
+.member2-date-control > button.secondary { flex: 0 0 auto; padding: 9px; }
+.member2-date-field .filter-error { margin: 0; }
+.filter-panel .member2-date-field.date-picker-open { grid-column: 1 / -1; }
+.member2-date-picker { display: grid; gap: 10px; width: 300px; max-width: 100%; padding: 12px; background: #fff; border: 1px solid #d8e0e3; border-radius: 8px; }
+.member2-date-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 14px; }
+.member2-date-heading > button.secondary { padding: 5px 9px; }
+.member2-date-days { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 3px; text-align: center; }
+.member2-date-days > span { font-size: 12px; color: #62757a; }
+.member2-date-days > button { border: 1px solid transparent; border-radius: 4px; background: #f7f9fa; padding: 6px 0; font-size: 13px; min-height: 30px; color: var(--ink); }
+.member2-date-days > button.outside { color: #788888; }
+.member2-date-days > button[aria-pressed=true] { background: #303781; color: white; }
+.member2-date-days > button:disabled { opacity: .4; }
