@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Templates from "./templates";
+import { sortTasks } from "@/lib/task-filters";
 import MyTaskFilters from "./my-task-filters";
 import { DeleteConfirmation, LocationControls } from "./program-controls";
 import {
@@ -95,6 +96,7 @@ export default function Home({
     [editing, setEditing] = useState<string | null>(null),
     [query, setQuery] = useState(""),
     [filter, setFilter] = useState("All tasks"),
+    [projectTaskSort, setProjectTaskSort] = useState("urgency"),
     [toast, setToast] = useState(""),
     [storageWarning, setStorageWarning] = useState(""),
     [projectFilter, setProjectFilter] = useState("all"),
@@ -149,6 +151,7 @@ export default function Home({
     setReminderTitle("");
     setQuery("");
     setFilter("All tasks");
+    setProjectTaskSort("urgency");
     setPage("Dashboard");
   }
   if (!store)
@@ -316,7 +319,13 @@ export default function Home({
   );
   function taskTable(list: Task[]) {
     return (
-      <div className="table-scroll">
+      <div
+        className={
+          page === "Dashboard"
+            ? "table-scroll"
+            : "table-scroll member2-task-list"
+        }
+      >
         <table>
           <thead>
             <tr>
@@ -1141,7 +1150,7 @@ export default function Home({
           ) : (
             <>
               {currentProgram && (
-                <div className="detail-summary">
+                <div className="detail-summary member2-project-details">
                   <button
                     className="text-button"
                     onClick={() => navigate("All Projects")}
@@ -1169,12 +1178,6 @@ export default function Home({
                         onClick={() => setEditingProgram(currentProgram)}
                       >
                         Edit program
-                      </button>
-                      <button
-                        className="danger"
-                        onClick={() => setDeletingProgram(currentProgram)}
-                      >
-                        Delete program
                       </button>
                     </div>
                   )}
@@ -1214,7 +1217,7 @@ export default function Home({
                   </strong>
                 </div>
               )}
-              <section className="panel">
+              <section className="panel member2-tasks">
                 <div className="toolbar">
                   <label className="search">
                     <Search size={16} />
@@ -1257,8 +1260,23 @@ export default function Home({
                       <option key={f}>{f}</option>
                     ))}
                   </select>
+                  <label>
+                    Sort by
+                    <select
+                      value={projectTaskSort}
+                      onChange={(event) =>
+                        setProjectTaskSort(event.target.value)
+                      }
+                    >
+                      <option value="urgency">
+                        Urgency (unfinished first)
+                      </option>
+                      <option value="status">Status (in progress first)</option>
+                      <option value="deadline">Deadline</option>
+                    </select>
+                  </label>
                 </div>
-                {taskTable(visibleTasks)}
+                {taskTable(sortTasks(visibleTasks, programs, projectTaskSort))}
               </section>
             </>
           )}
@@ -1283,6 +1301,7 @@ export default function Home({
       {editingProgram && admin && (
         <CreateProgram
           program={editingProgram}
+          onDelete={() => setDeletingProgram(editingProgram)}
           templates={store.templates ?? profiles}
           onClose={() => setEditingProgram(null)}
           onConfirm={(program) => {
@@ -1312,6 +1331,7 @@ export default function Home({
               current ? deleteProgram(current, id) : current,
             );
             setDeletingProgram(null);
+            setEditingProgram(null);
             setEditing(null);
             setAddingTask(false);
             navigate("All Projects");
@@ -1389,11 +1409,13 @@ function CreateProgram({
   program,
   onClose,
   onConfirm,
+  onDelete,
 }: {
   onClose: () => void;
   onConfirm: (p: Program, t: Task[]) => void;
   templates: Profile[];
   program?: Program;
+  onDelete?: () => void;
 }) {
   const [name, setName] = useState(program?.name ?? ""),
     [type, setType] = useState<ProgramType>(
@@ -1420,7 +1442,7 @@ function CreateProgram({
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-title"
-        className={`modal ${draft ? "wide" : ""}`}
+        className={`modal member2-dialog ${draft ? "wide" : ""}`}
       >
         <div className="modal-header">
           <div>
@@ -1605,6 +1627,17 @@ function CreateProgram({
                 </select>
               </label>
               {formError && <p role="alert">{formError}</p>}
+              {program && onDelete && (
+                <div className="member2-delete-section">
+                  <button
+                    type="button"
+                    className="member2-delete-button"
+                    onClick={onDelete}
+                  >
+                    Delete program
+                  </button>
+                </div>
+              )}
               {!program && (
                 <div className="assumption">
                   <Info size={17} />
@@ -1831,7 +1864,7 @@ function TaskDialog({
       }}
     >
       <section
-        className="modal"
+        className="modal member2-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby="task-title"
@@ -2069,6 +2102,17 @@ function TaskDialog({
               </p>
             )}
           </div>
+          {admin && !confirmDelete && (
+            <div className="member2-delete-section">
+              <button
+                type="button"
+                className="member2-delete-button"
+                onClick={() => setConfirmDelete(true)}
+              >
+                Delete task
+              </button>
+            </div>
+          )}
           {confirmDelete ? (
             <div
               className="form-body"
@@ -2106,15 +2150,6 @@ function TaskDialog({
               <button className="primary" type="submit">
                 Save changes
               </button>
-              {admin && (
-                <button
-                  type="button"
-                  className="danger"
-                  onClick={() => setConfirmDelete(true)}
-                >
-                  Delete task
-                </button>
-              )}
             </div>
           )}
         </form>
@@ -2140,7 +2175,7 @@ function AddTaskDialog({
   return (
     <div className="overlay">
       <section
-        className="modal"
+        className="modal member2-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-task-title"

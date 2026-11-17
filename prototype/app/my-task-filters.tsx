@@ -41,7 +41,7 @@ export default function MyTaskFilters({
   const [dateAndSort, setDateAndSort] = useState({
     from: "",
     to: "",
-    sort: "deadline",
+    sort: emptyFilters.sort,
   });
   const filters = { ...value, ...dateAndSort };
   const visibleTasks = filterTasks(tasks, programs, filters);
@@ -181,6 +181,8 @@ export default function MyTaskFilters({
                 setDateAndSort({ ...dateAndSort, sort: event.target.value })
               }
             >
+              <option value="urgency">Urgency (unfinished first)</option>
+              <option value="status">Status (in progress first)</option>
               <option value="deadline">Deadline</option>
               <option value="state">State, then city</option>
               <option value="city">City, then state</option>

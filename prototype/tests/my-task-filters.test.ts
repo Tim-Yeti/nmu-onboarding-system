@@ -69,8 +69,8 @@ test("My Tasks combines dependent locations, search, program, status and inclusi
     ),
     { region: "east" },
   );
-  assert.deepEqual(ids({ location: { region: "west" } }), ["1", "2", "4"]);
-  assert.deepEqual(ids({ location: { state: "wa" } }), ["1", "4"]);
+  assert.deepEqual(ids({ location: { region: "west" } }), ["4", "1", "2"]);
+  assert.deepEqual(ids({ location: { state: "wa" } }), ["4", "1"]);
   assert.deepEqual(ids({ location: { city: "portland" } }), ["2"]);
   assert.deepEqual(ids({ program: "c" }), ["3"]);
   assert.deepEqual(ids({ status: "In progress" }), ["4"]);
@@ -96,6 +96,49 @@ test("My Tasks combines dependent locations, search, program, status and inclusi
     taskEntries(list, programs).map((entry) => entry.id),
     ["1"],
   );
-  assert.deepEqual(ids({ ...selected, ...emptyFilters }), ["1", "2", "3", "4"]);
+  assert.deepEqual(ids({ ...selected, ...emptyFilters }), ["4", "1", "2", "3"]);
   assert.deepEqual(ids({ from: "2026-11-15", to: "2026-11-13" }), []);
+});
+
+test("urgency and status sorts keep completed tasks last and preserve explicit sorting choices", async () => {
+  const { sortTasks } = await import("../lib/task-filters.ts");
+  const seed = initialStore();
+  const base = seed.tasks[0];
+  const tasks = [
+    { ...base, id: "done", due: "2026-01-01", status: "Done" as const },
+    { ...base, id: "later", due: "2026-12-01", status: "In progress" as const },
+    {
+      ...base,
+      id: "urgent",
+      due: "2026-02-01",
+      status: "Not started" as const,
+    },
+    { ...base, id: "undated", due: "", status: "Not started" as const },
+  ];
+  const original = [...tasks];
+  assert.deepEqual(
+    sortTasks(tasks, seed.programs).map((task) => task.id),
+    ["urgent", "later", "undated", "done"],
+  );
+  assert.deepEqual(
+    sortTasks(tasks, seed.programs, "status").map((task) => task.id),
+    ["later", "urgent", "undated", "done"],
+  );
+  assert.deepEqual(
+    sortTasks(tasks, seed.programs, "deadline").map((task) => task.id),
+    ["done", "urgent", "later", "undated"],
+  );
+  assert.deepEqual(tasks, original);
+  const selected = filterTasks(tasks, seed.programs, {
+    ...emptyFilters,
+    status: "Not started",
+  });
+  assert.deepEqual(
+    selected.map((task) => task.id),
+    ["urgent", "undated"],
+  );
+  assert.deepEqual(
+    taskEntries(selected, seed.programs).map((item) => item.id),
+    selected.map((task) => task.id),
+  );
 });

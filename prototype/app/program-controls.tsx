@@ -111,7 +111,7 @@ export function DeleteConfirmation({
   return (
     <div className="overlay">
       <section
-        className="modal"
+        className="modal member2-dialog"
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={titleId}
