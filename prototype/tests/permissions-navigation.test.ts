@@ -15,7 +15,7 @@ test("editing a work role preserves the separately assigned permission and task 
   const store = initialStore();
   const collaborator = managedUsers(store).find(user => user.id === "jamie")!;
   const next = saveUser(store, {...collaborator, role: "Executive Director"}, collaborator.id);
-  assert.equal(managedUsers(next).find(user => user.id === collaborator.id)?.access, "Task Collaborator");
+  assert.equal(managedUsers(next).find(user => user.id === collaborator.id)?.access, "Staff");
   assert.equal(next.tasks, store.tasks);
-  assert.equal(managedUsers(next).find(user => user.id === "alex")?.access, "Administrator");
+  assert.equal(managedUsers(next).find(user => user.id === "alex")?.access, "Admin");
 });

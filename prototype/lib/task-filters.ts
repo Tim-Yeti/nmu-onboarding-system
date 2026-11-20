@@ -139,7 +139,10 @@ export function sortTasks(
           ? (p?.city || "\uffff").localeCompare(q?.city || "\uffff") ||
             (p?.state || "\uffff").localeCompare(q?.state || "\uffff")
           : 0;
-    return location || deadline || a.id.localeCompare(b.id);
+    const priority = sort === "city" || sort === "state"
+      ? taskUrgency(a) - taskUrgency(b)
+      : 0;
+    return priority || location || deadline || a.id.localeCompare(b.id);
   });
 }
 

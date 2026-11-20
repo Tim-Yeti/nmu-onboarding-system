@@ -61,7 +61,7 @@ export default function UserManagement({
       ? list.find((user) => user.id === editingId)
       : undefined;
 
-  if (currentUser.access !== "Administrator") return null;
+  if (currentUser.access !== "Admin") return null;
 
   return (
     <>

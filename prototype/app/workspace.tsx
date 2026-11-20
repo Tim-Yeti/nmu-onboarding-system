@@ -2261,7 +2261,7 @@ function TaskDialog({
               </p>
             )}
           </div>
-          {admin && !confirmDelete && (
+          {admin && !readOnly && !confirmDelete && (
             <div className="member2-delete-section">
               <button
                 type="button"
@@ -2307,15 +2307,7 @@ function TaskDialog({
                 Cancel
               </button>
               {!readOnly && <button className="primary" type="submit">Save changes</button>}
-              {admin && !readOnly && (
-                <button
-                  type="button"
-                  className="danger"
-                  onClick={() => setConfirmDelete(true)}
-                >
-                  Delete task
-                </button>
-              )}
+
             </div>
           )}
         </form>
