@@ -62,6 +62,7 @@ import {
   type User,
 } from "@/lib/model";
 import UserManagement from "@/components/UserManagement";
+import { PERMISSIONS_HASH, PERMISSIONS_PAGE, permissionPageFromHash } from "@/lib/permissions-navigation";
 import { canAccessProgram, managedUsers } from "@/lib/users";
 import ProjectHistory, {
   CompletionSummary,
@@ -163,11 +164,34 @@ export default function Home({
       return () => clearTimeout(timer);
     }
   }, [toast]);
+  // This bookmark stays under the existing authenticated workspace (or public demo).
+  // It never grants access: the current user's existing access level still applies.
   useEffect(() => {
-    if (store && !admin && page === "Roles & Permissions")
+    function restorePermissionPage() {
+      setPage(permissionPageFromHash(window.location.hash));
+      setSelected(null);
+      setEditing(null);
+    }
+    restorePermissionPage();
+    window.addEventListener("hashchange", restorePermissionPage);
+    window.addEventListener("popstate", restorePermissionPage);
+    return () => {
+      window.removeEventListener("hashchange", restorePermissionPage);
+      window.removeEventListener("popstate", restorePermissionPage);
+    };
+  }, []);
+  useEffect(() => {
+    if (store && !admin && page === PERMISSIONS_PAGE) {
       setPage("Dashboard");
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
   }, [admin, page, store]);
   function navigate(next: string) {
+    const hash = next === PERMISSIONS_PAGE ? PERMISSIONS_HASH : "";
+    if (next === PERMISSIONS_PAGE || window.location.hash === PERMISSIONS_HASH) {
+      if (window.location.hash !== hash)
+        window.history.pushState(null, "", window.location.pathname + window.location.search + hash);
+    }
     setTaskFilters({ ...emptyFilters });
     setDetailView("Tasks");
     setProjectFilter("all");
@@ -192,7 +216,7 @@ export default function Home({
     setQuery("");
     setFilter("All tasks");
     setProjectTaskSort("urgency");
-    setPage("Dashboard");
+    navigate("Dashboard");
   }
   if (!store)
     return (
@@ -527,14 +551,14 @@ export default function Home({
           </span>
         </a>
         <div className="workspace-label">WORKSPACE</div>
-        <nav>
+        <nav className="workspace-nav" aria-label="Workspace navigation">
           {[
             { name: "Dashboard", icon: LayoutDashboard },
             { name: "All Projects", icon: FolderOpen },
             { name: "My Tasks", icon: CheckSquare },
             { name: "Templates", icon: FileStack },
+            { name: "User Permissions", icon: UserRoundCog },
             { name: "Archive History", icon: Archive },
-            { name: "Roles & Permissions", icon: UserRoundCog },
           ]
             .filter(
               (n) =>
@@ -543,10 +567,26 @@ export default function Home({
                 n.name === "Dashboard" ||
                 n.name === "All Projects",
             )
-            .map((n) => (
+            .map((n) => n.name === PERMISSIONS_PAGE ? (
+              <a
+                key={n.name}
+                href={PERMISSIONS_HASH}
+                className={page === n.name ? "nav-item active permissions-nav" : "nav-item permissions-nav"}
+                aria-current={page === n.name ? "page" : undefined}
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  navigate(n.name);
+                }}
+              >
+                <n.icon size={19} aria-hidden="true" />
+                <span>User Permissions</span>
+              </a>
+            ) : (
               <button
                 key={n.name}
                 className={page === n.name ? "nav-item active" : "nav-item"}
+                aria-current={page === n.name ? "page" : undefined}
                 onClick={() => navigate(n.name)}
               >
                 <n.icon size={19} />
@@ -678,8 +718,8 @@ export default function Home({
                       ? "My tasks"
                       : page === "Archive History"
                         ? "Archive history"
-                      : page === "Roles & Permissions"
-                        ? "Roles & permissions"
+                      : page === "User Permissions"
+                        ? "User permissions"
                       : page === "Team Tasks"
                         ? "Team tasks"
                         : page === "Needs attention"
@@ -695,6 +735,8 @@ export default function Home({
                   ? `${currentProgram.type} · ${programLocation(currentProgram)} · Day 1: ${dateLabel(currentProgram.start)}`
                   : page === "Dashboard"
                     ? `${dateLabel(today())} · ${admin ? "Team overview" : "My work"}`
+                    : page === PERMISSIONS_PAGE
+                    ? "Manage users, permission levels, and project access. Select a user to edit their details."
                     : page === "My Tasks"
                     ? `Assigned to ${user.name}`
                     : null}
@@ -715,7 +757,7 @@ export default function Home({
             )}
             {admin &&
               page !== "Archive History" &&
-              page !== "Roles & Permissions" &&
+              page !== "User Permissions" &&
               !currentProgram?.archivedAt && (
               <button
                 className="primary"
@@ -728,7 +770,7 @@ export default function Home({
               </button>
             )}
           </div>
-          {!currentProgram && page !== "Dashboard" && page !== "Templates" && page !== "My Tasks" && (
+          {!currentProgram && page !== "Dashboard" && page !== "Templates" && page !== "My Tasks" && page !== PERMISSIONS_PAGE && (
             <LocationControls
               programs={allowedPrograms}
               value={location}
@@ -1087,11 +1129,11 @@ export default function Home({
                 </div>
               </section>
             </>
-          ) : page === "Roles & Permissions" && !selected ? (
+          ) : page === PERMISSIONS_PAGE && admin && !selected ? (
             <UserManagement
               store={store}
               currentUser={user}
-              onChange={(next, message) => saveRecorded(next, message)}
+              onChange={(next, message) => { if (admin) saveRecorded(next, message); }}
             />
           ) : (page === "All Projects" || page === "Archive History") &&
             !selected ? (

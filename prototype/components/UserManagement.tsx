@@ -61,6 +61,8 @@ export default function UserManagement({
       ? list.find((user) => user.id === editingId)
       : undefined;
 
+  if (currentUser.access !== "Administrator") return null;
+
   return (
     <>
       <section className="panel people-panel">
@@ -68,7 +70,7 @@ export default function UserManagement({
           <label className="search people-search">
             <Search size={16} />
             <input
-              aria-label="Search collaborators"
+              aria-label="Search users"
               placeholder="Search name, email, role, or organization…"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -86,7 +88,7 @@ export default function UserManagement({
             </select>
           </label>
           <label>
-            <span>Permission</span>
+            <span>Permission level</span>
             <select
               value={access}
               onChange={(event) => setAccess(event.target.value)}
@@ -107,24 +109,27 @@ export default function UserManagement({
               <option value="all">All</option>
             </select>
           </label>
+          <button className="secondary" onClick={() => {
+            setQuery(""); setAccess("all"); setOrganization("all"); setStatus("active");
+          }}>Reset filters</button>
           <button className="primary" onClick={() => setEditingId("new")}>
-            <UserPlus size={17} /> Add collaborator
+            <UserPlus size={17} /> Add user
           </button>
         </div>
-        <div className="people-result-count">
-          {visible.length} of {list.length} collaborators
+        <div className="people-result-count" role="status" aria-live="polite">
+          {visible.length} of {list.length} users
         </div>
         <div className="table-scroll">
           <table className="people-table">
             <thead>
               <tr>
-                <th>Collaborator</th>
+                <th>User</th>
                 <th>Organization</th>
                 <th>Role</th>
-                <th>Permission</th>
+                <th>Permission level</th>
                 <th>Project access</th>
                 <th>Status</th>
-                <th />
+                <th><span className="sr-only">Edit user</span></th>
               </tr>
             </thead>
             <tbody>
@@ -134,6 +139,7 @@ export default function UserManagement({
                   className="person-row"
                   role="button"
                   tabIndex={0}
+                  aria-label={`Edit ${user.name}`}
                   onClick={() => setEditingId(user.id)}
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
@@ -153,12 +159,12 @@ export default function UserManagement({
                       </span>
                     </div>
                   </td>
-                  <td>
+                  <td data-label="Organization">
                     <strong>{user.organizationName}</strong>
                     <small>{user.organizationType}</small>
                   </td>
-                  <td>{user.role}</td>
-                  <td>
+                  <td data-label="Role">{user.role}</td>
+                  <td data-label="Permission level">
                     <span
                       className={
                         user.access === "Administrator"
@@ -169,18 +175,18 @@ export default function UserManagement({
                       {user.access}
                     </span>
                   </td>
-                  <td>
+                  <td data-label="Project access">
                     {user.projectAccess === "all"
                       ? "All projects"
                       : `${user.projectAccess.length} selected`}
                   </td>
-                  <td>
+                  <td data-label="Status">
                     <span className={user.active ? "user-active" : "user-inactive"}>
                       {user.active ? "Active" : "Inactive"}
                     </span>
                   </td>
                   <td>
-                    <ChevronRight size={17} />
+                    <span className="people-edit">Edit <ChevronRight size={15} aria-hidden="true" /></span>
                   </td>
                 </tr>
               ))}
@@ -190,7 +196,7 @@ export default function UserManagement({
         {!visible.length && (
           <div className="empty">
             <Users />
-            <h3>No collaborators match</h3>
+            <h3>No users match</h3>
             <p>Clear or adjust the search and filters.</p>
           </div>
         )}
@@ -205,7 +211,7 @@ export default function UserManagement({
           onClose={() => setEditingId(null)}
           onSave={(input) => {
             const next = saveUser(store, input, editing?.id);
-            onChange(next, editing ? "Collaborator updated" : "Collaborator added");
+            onChange(next, editing ? "User updated" : "User added");
             setEditingId(null);
           }}
           onSetActive={(active) => {
@@ -273,11 +279,11 @@ function UserDialog({
           <div>
             <div className="eyebrow">USER ACCESS</div>
             <h2 id="user-dialog-title">
-              {user ? `Edit ${user.name}` : "Add collaborator"}
+              {user ? `Edit ${user.name}` : "Add user"}
             </h2>
             <p>Role describes their work. Permission controls what they can do.</p>
           </div>
-          <button autoFocus className="icon-button" aria-label="Close collaborator" onClick={onClose}>
+          <button autoFocus className="icon-button" aria-label="Close user" onClick={onClose}>
             <X />
           </button>
         </div>
@@ -421,7 +427,7 @@ function UserDialog({
             </div>
             <div>
               <button type="button" className="secondary" onClick={onClose}>Cancel</button>
-              <button className="primary">{user ? "Save changes" : "Add collaborator"}</button>
+              <button className="primary">{user ? "Save changes" : "Add user"}</button>
             </div>
           </div>
         </form>
