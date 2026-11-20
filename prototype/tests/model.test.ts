@@ -39,6 +39,16 @@ test("generation assigns a unique active role match, leaves ambiguous and inacti
     "test-feedback",
   ]);
 });
+test("external role placeholders remain unassigned even when their name matches an NMU role", () => {
+  const program = initialStore().programs[0];
+  const template = {
+    ...profiles[0],
+    steps: [{ ...profiles[0].steps[0], role: "Program Manager", roleType: "External" as const }],
+  };
+  const [task] = generateTasks(program, template);
+  assert.equal(task.roleType, "External");
+  assert.equal(task.owner, "");
+});
 test("seed data has valid relationships and rollups respond to task updates", () => {
   const s = initialStore();
   assert.equal(s.programs.length, 4);
@@ -70,10 +80,11 @@ test("Day 1 accepts today and dates within 112 days; rejects invalid dates", () 
   assert.equal(validProgramStart("2026-02-30"), false);
   assert.equal(validProgramStart(""), false);
 });
-test("generated tasks include detailed instructions and program colors remain consistent", () => {
+test("generated tasks include detailed instructions and programs have distinct, overrideable colors", () => {
   const s = initialStore();
   assert.ok(s.tasks.every((t) => t.description && t.description.length > 40));
-  assert.equal(programColor(s.programs[0]), programColor(s.programs[2]));
+  assert.notEqual(programColor(s.programs[0]), programColor(s.programs[2]));
+  assert.equal(programColor(s.programs[0]), programColor({ ...s.programs[0] }));
   assert.equal(programColor({ ...s.programs[0], color: "#dceee5" }), "#dceee5");
 });
 

@@ -13,6 +13,7 @@ import {
 import TaskAttachments from "./task-attachments";
 import { demoAttachments } from "@/lib/demo-attachments";
 import { browserWorkspaceData } from "@/lib/workspace-data";
+import { citiesForState, usStates } from "@/lib/places";
 import { resourceUrls, saveTemplate } from "@/lib/member2";
 import {
   LayoutDashboard,
@@ -43,6 +44,8 @@ import {
   profiles,
   validProgramStart,
   programColor,
+  programAccent,
+  programColors,
   createCustomTask,
   removeTask,
   initialStore,
@@ -60,7 +63,7 @@ import {
   type User,
 } from "@/lib/model";
 import UserManagement from "@/components/UserManagement";
-import { canAccessProgram, managedUsers } from "@/lib/users";
+import { canAccessProgram, grantAssignedPartnerAccess, managedUsers } from "@/lib/users";
 import ProjectHistory, {
   CompletionSummary,
 } from "@/components/ProjectHistory";
@@ -132,7 +135,7 @@ export default function Home({
     [detailView, setDetailView] = useState<"Tasks" | "History">("Tasks");
   const availableUsers = store ? managedUsers(store) : users,
     user = availableUsers.find((u) => u.id === userId) || availableUsers[0],
-    admin = user.access === "Administrator";
+    admin = user.access === "Admin";
   useEffect(() => {
     try {
       setStore(browserWorkspaceData(localStorage, storageKey, seed).load());
@@ -161,9 +164,9 @@ export default function Home({
     }
   }, [toast]);
   useEffect(() => {
-    if (store && !admin && page === "Roles & Permissions")
+    if (store && !admin && ["Roles & Permissions", "Templates", "Archive History"].includes(page))
       setPage("Dashboard");
-  }, [admin, page, store]);
+  }, [admin, page, store, user.access]);
   function navigate(next: string) {
     setTaskFilters({ ...emptyFilters });
     setDetailView("Tasks");
@@ -204,6 +207,7 @@ export default function Home({
       programs.some((p) => p.id === t.programId && canAccessProgram(user, p.id)),
     ),
     scope = admin ? tasks : tasks.filter((t) => t.owner === userId);
+  const projectTasks = user.access === "External Partner" ? scope : tasks;
   const allowedPrograms = programs.filter((p) => canAccessProgram(user, p.id));
   const locatedPrograms = allowedPrograms
     .filter((p) => matchesLocation(p, location))
@@ -336,7 +340,7 @@ export default function Home({
         setEditing(null);
         return;
       }
-      const next: Store = {
+      const next: Store = grantAssignedPartnerAccess({
         ...changed,
         activity: [
           {
@@ -347,7 +351,7 @@ export default function Home({
           },
           ...changed.activity,
         ].slice(0, 30),
-      };
+      },task.programId,changed.tasks.filter(item=>item.id===id));
       if (saveRecorded(next, "Task and project history saved")) setEditing(null);
     } catch (error) {
       setStorageWarning(
@@ -374,7 +378,7 @@ export default function Home({
   const scopedTasks =
     currentProgram
       ? allTasks.filter(
-          (t) => t.programId === selected && (admin || t.owner === userId),
+          (t) => t.programId === selected && (admin || user.access === "Staff" || t.owner === userId),
         )
       : page === "My Tasks"
         ? tasks.filter((t) => t.owner === userId)
@@ -404,7 +408,7 @@ export default function Home({
     (p) =>
       (projectFilter === "all" || p.id === projectFilter) &&
       (filter !== "Active programs" ||
-        progress(allTasks.filter((t) => t.programId === p.id)) < 100) &&
+        progress(projectTasks.filter((t) => t.programId === p.id)) < 100) &&
       `${p.name} ${p.city} ${p.state}`
         .toLowerCase()
         .includes(query.toLowerCase()),
@@ -492,7 +496,7 @@ export default function Home({
           <div className="empty">
             <CheckSquare />
             <h3>No tasks here</h3>
-            <p>Try another filter, or create a program to get started.</p>
+            <p>{user.access === "External Partner" ? "No tasks are assigned to you in your selected projects yet." : "Try another filter, or create a program to get started."}</p>
           </div>
         )}
       </div>
@@ -540,7 +544,7 @@ export default function Home({
                 onClick={() => navigate(n.name)}
               >
                 <n.icon size={19} />
-                {!admin && n.name === "All Projects" ? "My Programs" : n.name}
+                {user.access === "External Partner" && n.name === "All Projects" ? "My Programs" : n.name}
                 {n.name === "My Tasks" && (
                   <span className="nav-count">
                     {
@@ -612,15 +616,13 @@ export default function Home({
                 >
                   {currentProgram.archivedAt
                     ? "Archive History"
-                    : admin
-                      ? "All Projects"
-                      : "My Programs"}
+                    : user.access === "External Partner" ? "My Programs" : "All Projects"}
                 </button>
                 <ChevronRight size={13} />
                 <span>Program details</span>
               </>
             ) : (
-              <span>{page}</span>
+              <span>{page === "All Projects" && user.access === "External Partner" ? "My Programs" : page}</span>
             )}
           </div>
           <div className="user-switch">
@@ -676,9 +678,7 @@ export default function Home({
                           ? "Needs attention"
                           : page === "Templates"
                             ? "Templates"
-                            : admin
-                              ? "All projects"
-                              : "My programs"}
+                            : user.access === "External Partner" ? "My programs" : "All projects"}
               </h1>
               <p>
                 {currentProgram
@@ -731,6 +731,8 @@ export default function Home({
           {page === "Templates" && admin ? (
             <Templates
               templates={store.templates ?? profiles}
+              users={availableUsers}
+              customRoles={store.customRoles ?? []}
               onDelete={(id) => {
                 if (!admin) return;
                 setStore((current) =>
@@ -757,7 +759,7 @@ export default function Home({
                   onChange={(e) => setProjectFilter(e.target.value)}
                 >
                   <option value="all">
-                    {admin ? "All programs" : "All my programs"}
+                    {user.access === "External Partner" ? "All my programs" : "All programs"}
                   </option>
                   {locatedPrograms.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -801,11 +803,11 @@ export default function Home({
                     filter: "Due this week",
                   },
                   {
-                    label: admin ? "Active programs" : "My active programs",
+                    label: user.access === "External Partner" ? "My active programs" : "Active programs",
                     value: locatedPrograms.filter(
                       (p) =>
                         (projectFilter === "all" || p.id === projectFilter) &&
-                        progress(scope.filter((t) => t.programId === p.id)) <
+                        progress(projectTasks.filter((t) => t.programId === p.id)) <
                           100,
                     ).length,
                     sub: "View programs with unfinished work",
@@ -986,7 +988,7 @@ export default function Home({
                     className="text-button"
                     onClick={() => navigate("All Projects")}
                   >
-                    {admin ? "View all projects" : "View my programs"}{" "}
+                    {user.access === "External Partner" ? "View my programs" : "View all projects"}{" "}
                     <ArrowUpRight size={16} />
                   </button>
                 </div>
@@ -1003,7 +1005,7 @@ export default function Home({
                     )
                     .slice(0, 3)
                     .map((p) => {
-                      const list = scope.filter((t) => t.programId === p.id),
+                      const list = projectTasks.filter((t) => t.programId === p.id),
                         pct = progress(list);
                       return (
                         <button
@@ -1032,7 +1034,7 @@ export default function Home({
                               <ArrowUpRight size={18} />
                             </span>
                           </div>
-                          <div className="card-body">
+                          <div className="card-body" style={{ borderTop: `4px solid ${programAccent(p)}` }}>
                             <h3>{p.name}</h3>
                             <p>
                               <MapPin size={13} />
@@ -1052,7 +1054,7 @@ export default function Home({
                               <span>
                                 {list.filter((t) => t.status === "Done").length}{" "}
                                 of {list.length}{" "}
-                                {admin ? "tasks" : "assigned tasks"} complete
+                                {user.access === "External Partner" ? "assigned tasks" : "tasks"} complete
                               </span>
                               <span className="avatar-stack">
                                 {availableUsers
@@ -1142,7 +1144,7 @@ export default function Home({
                   </thead>
                   <tbody>
                     {visiblePrograms.map((p) => {
-                        const list = allTasks.filter((t) => t.programId === p.id),
+                        const list = (user.access === "External Partner" ? scope : allTasks).filter((t) => t.programId === p.id),
                           metrics = completionMetrics(list),
                           next = list
                             .filter((t) => t.status !== "Done")
@@ -1270,10 +1272,11 @@ export default function Home({
                         }}
                       >
                         <option value="">Program type default</option>
-                        <option value="#dfedf6">Light blue</option>
-                        <option value="#e7e7f6">Lavender</option>
-                        <option value="#dceee5">Light green</option>
-                        <option value="#f5e6d4">Sand</option>
+                        {programColors.map((color) => (
+                          <option key={color.value} value={color.value}>
+                            {color.name}
+                          </option>
+                        ))}
                       </select>
                     </label>
                   )}
@@ -1286,7 +1289,7 @@ export default function Home({
                     </button>
                   )}
                   <strong>
-                    {progress(allTasks.filter((t) => t.programId === selected))}%
+                    {progress(user.access === "External Partner" ? scopedTasks : allTasks.filter((t) => t.programId === selected))}%
                     complete
                   </strong>
                 </div>
@@ -1294,7 +1297,7 @@ export default function Home({
               {currentProgram && (
                 <>
                   <CompletionSummary
-                    tasks={allTasks.filter(
+                    tasks={user.access === "External Partner" ? scopedTasks : allTasks.filter(
                       (task) => task.programId === currentProgram.id,
                     )}
                   />
@@ -1305,7 +1308,7 @@ export default function Home({
                       </p>
                     )}
                     <div className="view-toggle" aria-label="Project detail view">
-                      {(["Tasks", "History"] as const).map((view) => (
+                      {(user.access === "External Partner" ? ["Tasks"] as const : ["Tasks", "History"] as const).map((view) => (
                         <button
                           key={view}
                           className="secondary"
@@ -1319,7 +1322,7 @@ export default function Home({
                   </div>
                 </>
               )}
-              {currentProgram && detailView === "History" ? (
+              {currentProgram && user.access !== "External Partner" && detailView === "History" ? (
                 <ProjectHistory store={store} programId={currentProgram.id} />
               ) : page === "My Tasks" ? (
                 <MyTaskFilters
@@ -1420,7 +1423,7 @@ export default function Home({
           onConfirm={(p, generated) => {
             setStore((s) =>
               s
-                ? {
+                ? grantAssignedPartnerAccess({
                     ...s,
                     programs: [...s.programs, p],
                     tasks: [...s.tasks, ...generated],
@@ -1433,7 +1436,7 @@ export default function Home({
                       },
                       ...s.activity,
                     ],
-                  }
+                  },p.id,generated)
                 : s,
             );
             setCreate(false);
@@ -1444,7 +1447,7 @@ export default function Home({
           }}
         />
       )}
-      {editTask && canAccessProgram(user, editTask.programId) && (admin || editTask.owner === userId) && (
+      {editTask && canAccessProgram(user, editTask.programId) && (admin || user.access === "Staff" || editTask.owner === userId) && (
         <TaskDialog
           key={editTask.id}
           signedIn={signedIn}
@@ -1454,9 +1457,7 @@ export default function Home({
           program={allPrograms.find((p) => p.id === editTask.programId)!}
           admin={admin}
           users={availableUsers}
-          readOnly={Boolean(
-            allPrograms.find((p) => p.id === editTask.programId)?.archivedAt
-          )}
+          readOnly={Boolean(allPrograms.find((p) => p.id === editTask.programId)?.archivedAt || (!admin && editTask.owner !== userId))}
           error={storageWarning}
           onClose={() => setEditing(null)}
           onSave={updateTask}
@@ -1469,7 +1470,7 @@ export default function Home({
           users={availableUsers}
           onClose={() => setAddingTask(false)}
           onSave={(task) => {
-            setStore((s) => (s ? { ...s, tasks: [...s.tasks, task] } : s));
+            setStore((s) => (s ? grantAssignedPartnerAccess({ ...s, tasks: [...s.tasks, task] },task.programId,[task]) : s));
             setAddingTask(false);
             setToast("Task added");
           }}
@@ -1511,6 +1512,9 @@ function CreateProgram({
       templates.find((item) => item.type === "Swim Safely Series")?.id ?? "",
     ),
     [draft, setDraft] = useState<{ p: Program; t: Task[] } | null>(null);
+  const cityOptions = citiesForState(state, program?.state === state ? program.city : "");
+  const activeOwners = users.filter(user=>user.active).sort((a,b)=>a.name.localeCompare(b.name));
+  const externalRoles = draft ? [...new Set(draft.t.filter(task=>task.roleType==="External").map(task=>task.role).filter(Boolean))] : [];
   return (
     <div
       className="overlay"
@@ -1638,22 +1642,23 @@ function CreateProgram({
               </label>
               <div className="form-row">
                 <label>
-                  City
-                  <input
-                    maxLength={100}
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    placeholder="Seattle"
-                  />
+                  State
+                  <select required value={state} onChange={(e) => {setState(e.target.value);setCity("")}}>
+                    <option value="">Select state</option>
+                    {[...new Set([...usStates, ...(program?.state ? [program.state] : [])])].sort().map(code=><option key={code} value={code}>{code}</option>)}
+                  </select>
                 </label>
                 <label>
-                  State
-                  <input
-                    maxLength={100}
-                    value={state}
-                    onChange={(e) => setState(e.target.value)}
-                    placeholder="WA"
-                  />
+                  City
+                  <select
+                    required
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    disabled={!state}
+                  >
+                    <option value="">{state ? "Select city" : "Select a state first"}</option>
+                    {cityOptions.map((name) => <option key={name} value={name}>{name}</option>)}
+                  </select>
                 </label>
               </div>
               <label>
@@ -1751,6 +1756,11 @@ function CreateProgram({
                 You can assign them now or after creation.
               </p>
             </div>
+            {externalRoles.length > 0 && <div className="role-assignment">
+              <strong>Assign external roles for this program</strong>
+              <p>Choose a partner once to assign their template tasks. You can also leave a role unassigned.</p>
+              <div className="role-assignment-grid">{externalRoles.map(role=><label key={role}>{role}<select value={draft.t.filter(task=>task.role===role).every(task=>task.owner===draft.t.find(item=>item.role===role)?.owner) ? draft.t.find(task=>task.role===role)?.owner || "" : ""} onChange={(event)=>setDraft({...draft,t:draft.t.map(task=>task.role===role?{...task,owner:event.target.value}:task)})}><option value="">Unassigned</option>{activeOwners.filter(user=>user.organizationType==="External").map(user=><option key={user.id} value={user.id}>{user.name}{user.role===role?" · role match":""}</option>)}</select></label>)}</div>
+            </div>}
             <div className="review-table table-scroll">
               <table>
                 <thead>

@@ -1,4 +1,4 @@
-import {addDays, today, overdue, type Program, type Task} from './model.ts';
+import {addDays, today, overdue, taskUrgency, programColor, programAccent, type Program, type Task} from './model.ts';
 
 export function isDate(value:string|undefined|null):value is string {
  if(!value||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
@@ -26,19 +26,10 @@ export function filterTasks(tasks:Task[],programs:Program[],f:TaskFilters,owner?
  }).sort((a,b)=>{
   const p=byId.get(a.programId),q=byId.get(b.programId);
   const location=f.sort==='state'?(p?.state||'\uffff').localeCompare(q?.state||'\uffff')||(p?.city||'\uffff').localeCompare(q?.city||'\uffff'):f.sort==='city'?(p?.city||'\uffff').localeCompare(q?.city||'\uffff')||(p?.state||'\uffff').localeCompare(q?.state||'\uffff'):0;
-  return location||(a.due||'9999-12-31').localeCompare(b.due||'9999-12-31')||a.id.localeCompare(b.id);
+  return taskUrgency(a,date)-taskUrgency(b,date)||location||(a.due||'9999-12-31').localeCompare(b.due||'9999-12-31')||a.id.localeCompare(b.id);
  });
 }
 export type CalendarEntry={id:string;date:string;title:string;detail:string;background:string;accent:string};
-const calendarPalette=[
- {background:'#e6f3f8',accent:'#247b9a'},
- {background:'#eeeafb',accent:'#6555a5'},
- {background:'#e5f3ec',accent:'#367d5c'},
- {background:'#faeedf',accent:'#a96325'},
- {background:'#f8e8ee',accent:'#a84e70'},
- {background:'#e8eef9',accent:'#456ba8'},
-];
-function paletteFor(id:string){let hash=0;for(const char of id)hash=(hash*31+char.charCodeAt(0))>>>0;return calendarPalette[hash%calendarPalette.length];}
-function programCalendarColor(program:Program|undefined){const fallback=paletteFor(program?.id||'unknown');return {background:program?.color||fallback.background,accent:fallback.accent};}
+function programCalendarColor(program:Program|undefined){return program?{background:programColor(program),accent:programAccent(program)}:{background:'#e6f3f8',accent:'#247b9a'};}
 export function taskEntries(tasks:Task[],programs:Program[]):CalendarEntry[]{const byId=new Map(programs.map(p=>[p.id,p]));return tasks.map(t=>{const program=byId.get(t.programId),color=programCalendarColor(program);return {id:t.id,date:t.due||'',title:t.name,detail:`${program?.name||'Unknown program'} · ${t.status}`,...color};});}
 export function programEntries(programs:Program[]):CalendarEntry[]{return programs.map(p=>({id:p.id,date:p.start,title:p.name,detail:[p.city,p.state].filter(Boolean).join(', '),...programCalendarColor(p)}));}

@@ -92,8 +92,9 @@ export default function UserManagement({
               onChange={(event) => setAccess(event.target.value)}
             >
               <option value="all">All</option>
-              <option value="Administrator">Administrator</option>
-              <option value="Task Collaborator">Task Collaborator</option>
+              <option value="Admin">Admin</option>
+              <option value="Staff">Staff</option>
+              <option value="External Partner">External Partner</option>
             </select>
           </label>
           <label>
@@ -154,14 +155,14 @@ export default function UserManagement({
                     </div>
                   </td>
                   <td>
-                    <strong>{user.organizationName}</strong>
+                    <strong>{user.organizationName || "Independent"}</strong>
                     <small>{user.organizationType}</small>
                   </td>
                   <td>{user.role}</td>
                   <td>
                     <span
                       className={
-                        user.access === "Administrator"
+                        user.access === "Admin"
                           ? "access-pill administrator"
                           : "access-pill collaborator"
                       }
@@ -243,7 +244,7 @@ function UserDialog({
   const [name, setName] = useState(user?.name || "");
   const [email, setEmail] = useState(user?.email || "");
   const [access, setAccess] = useState<AccessLevel>(
-    user?.access || "Task Collaborator",
+    user?.access || "Staff",
   );
   const [organizationType, setOrganizationType] = useState<OrganizationType>(
     user?.organizationType || "NMU",
@@ -255,15 +256,12 @@ function UserDialog({
   const knownRoles = rolesFor(store);
   const [role, setRole] = useState(initialRole);
   const [customRole, setCustomRole] = useState("");
-  const [accessMode, setAccessMode] = useState<"all" | "selected">(
-    !user || user.projectAccess === "all" ? "all" : "selected",
-  );
   const [selectedPrograms, setSelectedPrograms] = useState<string[]>(
     user?.projectAccess === "all" ? [] : user?.projectAccess || [],
   );
   const [error, setError] = useState("");
   const roleOptions =
-    organizationType === "NMU" ? [...nmuRoles] : knownRoles;
+    organizationType === "NMU" ? [...nmuRoles] : knownRoles.filter(role=>!nmuRoles.includes(role as typeof nmuRoles[number]));
   const finalRole = role === "__custom" ? customRole : role;
 
   return (
@@ -293,10 +291,7 @@ function UserDialog({
                 access,
                 organizationType,
                 organizationName: organizationType === "NMU" ? "NMU" : organizationName,
-                projectAccess:
-                  access === "Administrator" || accessMode === "all"
-                    ? "all"
-                    : selectedPrograms,
+                projectAccess: access === "External Partner" ? selectedPrograms : "all",
                 active: user?.active ?? true,
               });
             } catch (caught) {
@@ -325,10 +320,13 @@ function UserDialog({
                     setOrganizationType(next);
                     if (next === "NMU") {
                       setOrganizationName("NMU");
+                      setAccess("Staff");
                       if (!nmuRoles.includes(role as (typeof nmuRoles)[number]))
                         setRole("Program Assistant");
-                    } else if (organizationName === "NMU") {
-                      setOrganizationName("");
+                    } else {
+                      if (organizationName === "NMU") setOrganizationName("");
+                      setAccess("External Partner");
+                      setRole("__custom");
                     }
                   }}
                 >
@@ -339,7 +337,6 @@ function UserDialog({
               <label>
                 Organization name
                 <input
-                  required
                   disabled={organizationType === "NMU"}
                   maxLength={120}
                   value={organizationType === "NMU" ? "NMU" : organizationName}
@@ -358,8 +355,7 @@ function UserDialog({
               <label>
                 Permission level
                 <select value={access} onChange={(event) => setAccess(event.target.value as AccessLevel)}>
-                  <option value="Task Collaborator">Task Collaborator</option>
-                  <option value="Administrator">Administrator</option>
+                  {organizationType === "NMU" ? <><option value="Staff">Staff</option><option value="Admin">Admin</option></> : <option value="External Partner">External Partner</option>}
                 </select>
               </label>
             </div>
@@ -369,21 +365,13 @@ function UserDialog({
                 <input autoFocus required maxLength={100} value={customRole} onChange={(event) => setCustomRole(event.target.value)} placeholder="e.g. Pool Site Coordinator" />
               </label>
             )}
-            <fieldset className="project-access" disabled={access === "Administrator"}>
+            <fieldset className="project-access">
               <legend>Project access</legend>
               <p>Task assignment remains separate. This controls which project context the collaborator can open.</p>
-              <div className="access-options">
-                <label>
-                  <input type="radio" name="project-scope" checked={access === "Administrator" || accessMode === "all"} onChange={() => setAccessMode("all")} />
-                  All projects
-                </label>
-                <label>
-                  <input type="radio" name="project-scope" checked={access !== "Administrator" && accessMode === "selected"} onChange={() => setAccessMode("selected")} />
-                  Selected projects
-                </label>
-              </div>
-              {access !== "Administrator" && accessMode === "selected" && (
+              <p>{access === "External Partner" ? "Selected projects only. Leave all unchecked to grant access later." : "All projects"}</p>
+              {access === "External Partner" && (
                 <div className="project-checklist">
+                  {!store.programs.length && <p>No projects yet. You can add this person to a project later.</p>}
                   {store.programs.map((program) => (
                     <label key={program.id}>
                       <input

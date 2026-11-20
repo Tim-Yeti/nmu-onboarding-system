@@ -2,13 +2,31 @@ import {
   nmuRoles,
   users as defaultUsers,
   type Store,
+  type Task,
   type User,
 } from "./model.ts";
 
 export type UserInput = Omit<User, "id" | "initials">;
 
 export function managedUsers(store: Store): User[] {
-  return store.users?.length ? store.users : defaultUsers;
+  return (store.users?.length ? store.users : defaultUsers).map((user) => ({
+    ...user,
+    access: (user.access as string) === "Task Collaborator"
+      ? user.organizationType === "NMU" ? "Staff" : "External Partner"
+      : (user.access as string) === "Administrator" ? "Admin" : user.access,
+  }));
+}
+
+export function grantAssignedPartnerAccess(store: Store, programId: string, tasks: Task[]): Store {
+  const assigned = new Set(tasks.map(task => task.owner).filter(Boolean));
+  return {
+    ...store,
+    users: managedUsers(store).map(user =>
+      user.organizationType === "External" && assigned.has(user.id)
+        ? { ...user, projectAccess: [...new Set([...(user.projectAccess === "all" ? [] : user.projectAccess),programId])] }
+        : user,
+    ),
+  };
 }
 
 export function initials(name: string) {
@@ -32,9 +50,8 @@ export function rolesFor(store: Store) {
 
 export function canAccessProgram(user: User, programId: string) {
   return (
-    user.access === "Administrator" ||
-    user.projectAccess === "all" ||
-    user.projectAccess.includes(programId)
+    user.access === "Admin" || user.access === "Staff" ||
+    (user.projectAccess !== "all" && user.projectAccess.includes(programId))
   );
 }
 
@@ -50,8 +67,8 @@ export function saveUser(
     input.organizationType === "NMU"
       ? "NMU"
       : input.organizationName.trim();
-  if (!name || !role || !organizationName || !/^\S+@\S+\.\S+$/.test(email))
-    throw new Error("Enter a name, valid email, role, and organization.");
+  if (!name || !role || !/^\S+@\S+\.\S+$/.test(email))
+    throw new Error("Enter a name, valid email, and role.");
   if (
     input.organizationType === "NMU" &&
     !nmuRoles.includes(role as (typeof nmuRoles)[number])
@@ -63,14 +80,18 @@ export function saveUser(
   const previous = list.find((user) => user.id === id);
   if (
     previous?.active &&
-    previous.access === "Administrator" &&
-    input.access !== "Administrator" &&
-    list.filter((user) => user.active && user.access === "Administrator")
+    previous.access === "Admin" &&
+    input.access !== "Admin" &&
+    list.filter((user) => user.active && user.access === "Admin")
       .length === 1
   )
     throw new Error("Keep at least one active administrator.");
-  const projectAccess =
-    input.access === "Administrator" ? "all" : input.projectAccess;
+  if (input.organizationType === "External" && input.access !== "External Partner")
+    throw new Error("External partners use External Partner access.");
+  if (input.organizationType === "NMU" && input.access === "External Partner")
+    throw new Error("NMU staff use Staff or Admin access.");
+  const projectAccess = input.access === "External Partner" ?
+    input.projectAccess === "all" ? [] : input.projectAccess : "all";
   if (
     projectAccess !== "all" &&
     projectAccess.some(
@@ -113,8 +134,8 @@ export function setUserActive(
     throw new Error("You cannot deactivate the account you are currently using.");
   if (
     !active &&
-    target.access === "Administrator" &&
-    list.filter((user) => user.active && user.access === "Administrator")
+    target.access === "Admin" &&
+    list.filter((user) => user.active && user.access === "Admin")
       .length === 1
   )
     throw new Error("Keep at least one active administrator.");

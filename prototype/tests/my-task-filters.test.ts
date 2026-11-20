@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { initialStore } from "../lib/model.ts";
+import { initialStore, programColor } from "../lib/model.ts";
 import {
   changeLocationFilter,
   locationOptions,
@@ -69,15 +69,15 @@ test("My Tasks combines dependent locations, search, program, status and inclusi
     ),
     { region: "east" },
   );
-  assert.deepEqual(ids({ location: { region: "west" } }), ["1", "2", "4"]);
-  assert.deepEqual(ids({ location: { state: "wa" } }), ["1", "4"]);
+  assert.deepEqual(ids({ location: { region: "west" } }), ["4", "1", "2"]);
+  assert.deepEqual(ids({ location: { state: "wa" } }), ["4", "1"]);
   assert.deepEqual(ids({ location: { city: "portland" } }), ["2"]);
   assert.deepEqual(ids({ program: "c" }), ["3"]);
   assert.deepEqual(ids({ status: "In progress" }), ["4"]);
   assert.deepEqual(ids({ from: "2026-11-15" }), ["4"]);
   assert.deepEqual(ids({ to: "2026-11-13" }), ["1", "2", "3"]);
   assert.deepEqual(ids({ query: "missing" }), []);
-  assert.deepEqual(ids({ sort: "city" }), ["3", "2", "1", "4"]);
+  assert.deepEqual(ids({ sort: "city" }), ["4", "3", "2", "1"]);
   const selected = {
     ...emptyFilters,
     location: { region: "west", state: "wa", city: "seattle" },
@@ -96,6 +96,7 @@ test("My Tasks combines dependent locations, search, program, status and inclusi
     taskEntries(list, programs).map((entry) => entry.id),
     ["1"],
   );
-  assert.deepEqual(ids({ ...selected, ...emptyFilters }), ["1", "2", "3", "4"]);
+  assert.equal(taskEntries(list, programs)[0].background, programColor(programs[0]));
+  assert.deepEqual(ids({ ...selected, ...emptyFilters }), ["4", "1", "2", "3"]);
   assert.deepEqual(ids({ from: "2026-11-15", to: "2026-11-13" }), []);
 });
