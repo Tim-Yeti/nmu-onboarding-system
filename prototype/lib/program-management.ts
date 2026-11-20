@@ -5,10 +5,18 @@ export type LocationField = (typeof locationFields)[number];
 export type LocationFilters = Partial<Record<LocationField, string>>;
 const key = (value?: string) => value?.trim().toLowerCase() || "";
 
+function locationValue(program: Program, field: LocationField) {
+  if (field === "region" && !program.region?.trim() &&
+      ["WA", "OR"].includes(program.state.trim().toUpperCase())) {
+    return "Pacific Northwest";
+  }
+  return program[field];
+}
+
 export function matchesLocation(program: Program, filters: LocationFilters) {
   return locationFields.every(
     (field) =>
-      filters[field] === undefined || key(program[field]) === filters[field],
+      filters[field] === undefined || key(locationValue(program, field)) === filters[field],
   );
 }
 
@@ -25,7 +33,8 @@ export function locationOptions(
   const choices = new Map<string, string>();
   for (const program of programs) {
     if (!matchesLocation(program, upstream)) continue;
-    choices.set(key(program[field]), program[field]?.trim() || "Unspecified");
+    const value = locationValue(program, field);
+    choices.set(key(value), value?.trim() || "Unspecified");
   }
   return [...choices].sort((a, b) => a[1].localeCompare(b[1]));
 }

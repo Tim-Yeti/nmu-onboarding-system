@@ -14,11 +14,12 @@ export interface WorkspaceData {
 export function browserWorkspaceData(
   storage: Pick<Storage, "getItem" | "setItem">,
   key: string,
+  seed?: Store,
 ): WorkspaceData {
   return {
     load() {
       const raw = storage.getItem(key);
-      if (!raw) return initialStore();
+      if (!raw) return seed ?? initialStore();
       const saved = JSON.parse(raw);
       if (
         saved?.version !== 1 ||
@@ -26,7 +27,7 @@ export function browserWorkspaceData(
         !Array.isArray(saved.programs) ||
         !Array.isArray(saved.activity)
       )
-        return initialStore();
+        return seed ?? initialStore();
 
       return {
         ...saved,

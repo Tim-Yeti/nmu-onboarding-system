@@ -1,3 +1,4 @@
+import { loadAirtableRegions } from "@/lib/airtable-regions";
 import { auth, authConfigured, signIn, signOut } from "@/auth";
 import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
@@ -58,22 +59,32 @@ export default async function Page({
         </section>
       </main>
     );
+  const regions = await loadAirtableRegions(session.user.email);
   return (
     <>
-      <header className="account-bar">
-        <span>
-          Signed in as {session.user.name} · {session.user.email}
-        </span>
-        <form
-          action={async () => {
-            "use server";
-            await signOut({ redirectTo: "/" });
-          }}
-        >
-          <button className="secondary">Sign out</button>
-        </form>
-      </header>
+      {regions && (
+        <section className="account-bar" aria-label="Airtable regions">
+          <span><strong>Airtable regions</strong> · {regions.status === "ready"
+            ? regions.names.join(", ") || "No regions yet"
+            : "Temporarily unavailable"}</span>
+        </section>
+      )}
       <Workspace
+        accountMenu={
+          <details className="workspace-account">
+            <summary>Account</summary>
+            <div>
+              <strong>{session.user.name}</strong>
+              <span>{session.user.email}</span>
+              <form action={async () => {
+                "use server";
+                await signOut({ redirectTo: "/" });
+              }}>
+                <button className="secondary">Sign out</button>
+              </form>
+            </div>
+          </details>
+        }
         signedIn
         key={session.user.email}
         storageKey={`nmu-account-v1:${session.user.email}`}

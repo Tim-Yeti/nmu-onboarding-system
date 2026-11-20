@@ -17,6 +17,9 @@ import { resourceUrls, saveTemplate } from "@/lib/member2";
 import {
   LayoutDashboard,
   Layers,
+  FolderOpen,
+  FileStack,
+  Archive,
   CheckSquare,
   Plus,
   ArrowUpRight,
@@ -88,14 +91,24 @@ function Badge({ task }: { task: Task }) {
     </span>
   );
 }
+function programPhoto(type: Program["type"]) {
+  return type === "Swim Safely Series"
+    ? "/brand/program-swim-safely.webp"
+    : "/brand/program-learn-swim.webp";
+}
+
 export default function Home({
   storageKey = KEY,
   signedIn = false,
   demo = false,
+  seed,
+  accountMenu,
 }: {
   storageKey?: string;
   signedIn?: boolean;
   demo?: boolean;
+  seed?: Store;
+  accountMenu?: React.ReactNode;
 }) {
   const [store, setStore] = useState<Store | null>(null),
     [userId, setUserId] = useState("alex"),
@@ -110,6 +123,7 @@ export default function Home({
     [query, setQuery] = useState(""),
     [filter, setFilter] = useState("All tasks"),
     [toast, setToast] = useState(""),
+    [queue, setQueue] = useState("Upcoming"),
     [storageWarning, setStorageWarning] = useState(""),
     [projectFilter, setProjectFilter] = useState("all"),
     [reminderTitle, setReminderTitle] = useState(""),
@@ -121,11 +135,11 @@ export default function Home({
     admin = user.access === "Administrator";
   useEffect(() => {
     try {
-      setStore(browserWorkspaceData(localStorage, storageKey).load());
+      setStore(browserWorkspaceData(localStorage, storageKey, seed).load());
     } catch {
-      setStore(initialStore());
+      setStore(seed ?? initialStore());
       setStorageWarning(
-        "Saved demo data could not be loaded. A fresh sample workspace is shown.",
+        "Saved demo data could not be loaded. The initial workspace is shown.",
       );
     }
   }, []);
@@ -194,6 +208,10 @@ export default function Home({
   const locatedPrograms = allowedPrograms
     .filter((p) => matchesLocation(p, location))
     .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+  const nextProgram = locatedPrograms
+    .filter((program) => program.start >= today() &&
+      (projectFilter === "all" || program.id === projectFilter))
+    .sort((a, b) => a.start.localeCompare(b.start))[0];
   const locatedIds = new Set(locatedPrograms.map((p) => p.id));
   const homeScope = scope.filter(
       (t) =>
@@ -502,10 +520,10 @@ export default function Home({
         <nav>
           {[
             { name: "Dashboard", icon: LayoutDashboard },
-            { name: "All Projects", icon: Layers },
+            { name: "All Projects", icon: FolderOpen },
             { name: "My Tasks", icon: CheckSquare },
-            { name: "Templates", icon: Layers },
-            { name: "Archive History", icon: Layers },
+            { name: "Templates", icon: FileStack },
+            { name: "Archive History", icon: Archive },
             { name: "Roles & Permissions", icon: UserRoundCog },
           ]
             .filter(
@@ -544,14 +562,14 @@ export default function Home({
             </div>
           )}
           <div className="demo-label">
-            <span /> WEEK 6 PROTOTYPE
+            <span /> TEAM 2 PROTOTYPE
           </div>
           <button
             className="reset"
             onClick={() => {
               if (
                 confirm(
-                  "Reset all browser-local demo changes and restore the sample programs?",
+                  "Reset all browser-local demo changes and restore the initial programs?",
                 )
               ) {
                 if (demo)
@@ -562,9 +580,9 @@ export default function Home({
                         "Demo files could not be cleared from browser storage.",
                       );
                     });
-                setStore(initialStore());
+                setStore(seed ?? initialStore());
                 navigate("Dashboard");
-                setToast("Sample workspace restored");
+                setToast("Initial workspace restored");
               }
             }}
           >
@@ -624,14 +642,14 @@ export default function Home({
                   </option>
                 ))}
             </select>
+            {accountMenu}
           </div>
         </header>
         <main>
-          <div className="demo-notice">
+          <div className={page === "Dashboard" ? "demo-notice dashboard-notice" : "demo-notice"}>
             <Info size={15} />
             <span>
-              Interactive prototype · Fictional data and sample task rules.
-              Changes stay in this browser and do not sync between devices.
+              Changes are saved in this browser.
             </span>
           </div>
           {storageWarning && (
@@ -639,24 +657,13 @@ export default function Home({
               {storageWarning}
             </p>
           )}
-          <div className="page-heading">
+          <div className={currentProgram ? "page-heading project-heading" : page === "Dashboard" ? "page-heading dashboard-heading" : "page-heading"}>
             <div>
-              <div className="eyebrow">
-                {currentProgram
-                  ? "PROGRAM DETAILS"
-                  : page === "Dashboard"
-                    ? "YOUR PROGRAMS, IN VIEW"
-                    : page === "My Tasks"
-                      ? "A LITTLE CLARITY FOR YOUR DAY"
-                      : page === "Roles & Permissions"
-                        ? "TEAM ACCESS"
-                      : "THE BIG PICTURE"}
-              </div>
               <h1>
                 {currentProgram
                   ? currentProgram.name
                   : page === "Dashboard"
-                    ? `Good to see you, ${user.name.split(" ")[0]}.`
+                    ? "Dashboard"
                     : page === "My Tasks"
                       ? "My tasks"
                       : page === "Archive History"
@@ -677,24 +684,25 @@ export default function Home({
                 {currentProgram
                   ? `${currentProgram.type} · ${programLocation(currentProgram)} · Day 1: ${dateLabel(currentProgram.start)}`
                   : page === "Dashboard"
-                    ? admin
-                      ? "Here’s what’s happening across your swim programs."
-                      : "Your work, your programs, and the next steps that matter."
+                    ? `${dateLabel(today())} · ${admin ? "Team overview" : "My work"}`
                     : page === "My Tasks"
-                      ? `Your assigned work across programs. Viewing as ${user.name}.`
-                      : page === "Archive History"
-                        ? "Completed and archived projects remain available with their full task records."
-                      : page === "Roles & Permissions"
-                        ? "Manage who can enter the workspace, what work they represent, and which projects they can access."
-                      : page === "Needs attention"
-                        ? "Overdue and unassigned work across programs."
-                        : page === "Team Tasks"
-                          ? "Manage tasks across all programs."
-                          : page === "Templates"
-                            ? "Manage reusable program task plans."
-                            : "A shared view of every program, from preparation to follow-up."}
+                    ? `Assigned to ${user.name}`
+                    : null}
               </p>
             </div>
+            {page === "Dashboard" && !currentProgram && nextProgram && (
+              <button className="dashboard-next" onClick={() => openProgram(nextProgram.id)}>
+                <CalendarDays size={20} aria-hidden="true" />
+                <span>
+                  <small>Next swim program · {dateLabel(nextProgram.start)}</small>
+                  <strong>{nextProgram.name}</strong>
+                </span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            )}
+            {currentProgram && (
+              <img className="project-heading-photo" src={programPhoto(currentProgram.type)} alt="" />
+            )}
             {admin &&
               page !== "Archive History" &&
               page !== "Roles & Permissions" &&
@@ -710,7 +718,7 @@ export default function Home({
               </button>
             )}
           </div>
-          {!currentProgram && page !== "Templates" && page !== "My Tasks" && (
+          {!currentProgram && page !== "Dashboard" && page !== "Templates" && page !== "My Tasks" && (
             <LocationControls
               programs={allowedPrograms}
               value={location}
@@ -757,13 +765,19 @@ export default function Home({
                     </option>
                   ))}
                 </select>
-                <span>
-                  {admin
-                    ? "Team overview"
-                    : "Only your assigned work is included in your dashboard."}
-                </span>
+                <details className="dashboard-location">
+                  <summary>Location filters{Object.values(location).some(Boolean) ? " · Active" : ""}</summary>
+                  <LocationControls
+                    programs={allowedPrograms}
+                    value={location}
+                    onChange={(value) => {
+                      setLocation(value);
+                      setProjectFilter("all");
+                    }}
+                  />
+                </details>
               </div>
-              <section className="stats">
+              <section className="stats dashboard-metrics">
                 {[
                   {
                     label: "Needs attention",
@@ -823,7 +837,7 @@ export default function Home({
                       <span>{s.label}</span>
                       <s.icon size={19} className={"stat-icon icon-" + i} />
                     </div>
-                    <strong>{s.value.toString().padStart(2, "0")}</strong>
+                    <strong>{s.value}</strong>
                     <small>{s.sub} →</small>
                   </button>
                 ))}
@@ -832,58 +846,30 @@ export default function Home({
                 <section className="panel">
                   <div className="panel-heading">
                     <div>
-                      <h2>Coming up next</h2>
-                      <p>
-                        {admin
-                          ? "Your team’s next steps, in one place."
-                          : "Your next steps, across programs."}
-                      </p>
+                      <h2>Task queue</h2>
                     </div>
                     <button
                       className="text-button"
-                      onClick={() => navigate("My Tasks")}
+                      onClick={() => openTasks(queue === "Upcoming" ? "Due this week" : queue)}
                     >
-                      My tasks <ArrowRight size={15} />
+                      View tasks <ArrowRight size={15} />
                     </button>
                   </div>
+                  <div className="queue-filters" role="group" aria-label="Task queue filters">
+                    {(admin ? ["Upcoming", "Overdue", "Unassigned"] : ["Upcoming", "Overdue"]).map((option) => (
+                      <button key={option} aria-pressed={queue === option} onClick={() => setQueue(option)}>
+                        {option}
+                      </button>
+                    ))}
+                  </div>
                   {taskTable(
-                    [...unfinished]
+                    unfinished.filter((task) => queue === "Unassigned"
+                      ? !task.owner
+                      : task.due && (queue === "Overdue" ? task.due < today() : task.due >= today() && task.due <= addDays(today(), 7)))
                       .sort((a, b) => a.due.localeCompare(b.due))
                       .slice(0, 5),
                   )}
                 </section>
-                <aside className="panel activity">
-                  <div className="panel-heading">
-                    <h2>Recent activity</h2>
-                    <Clock size={17} />
-                  </div>
-                  {store.activity
-                    .filter((a) => admin || a.text.startsWith(user.name + " "))
-                    .slice(0, 5)
-                    .map((a) => (
-                      <div className="activity-row" key={a.id}>
-                        <span className="activity-dot">
-                          <Check size={13} />
-                        </span>
-                        <div>
-                          <p>{a.text}</p>
-                          <small>
-                            {new Date(a.at).toLocaleTimeString("en-US", {
-                              hour: "numeric",
-                              minute: "2-digit",
-                            })}
-                          </small>
-                        </div>
-                      </div>
-                    ))}
-                  <div className="activity-tip">
-                    <Waves size={24} />
-                    <p>Every task moves a program forward.</p>
-                    <small>Updates appear here as your team works.</small>
-                  </div>
-                </aside>
-              </div>
-              <div className="home-panels">
                 <section className="panel reminder-panel">
                   <div className="panel-heading">
                     <div>
@@ -893,29 +879,11 @@ export default function Home({
                           {myReminders.filter((r) => !r.done).length}
                         </span>
                       </h2>
-                      <p>Your personal follow-ups · browser-local</p>
+
                     </div>
                     <Clock size={18} />
                   </div>
                   <div className="reminder-content">
-                    <div className="deadline-links">
-                      <button onClick={() => openTasks("Overdue")}>
-                        <strong>{late.length}</strong> overdue tasks{" "}
-                        <ArrowRight size={14} />
-                      </button>
-                      <button onClick={() => openTasks("Due this week")}>
-                        <strong>
-                          {
-                            unfinished.filter(
-                              (t) =>
-                                t.due >= today() &&
-                                t.due <= addDays(today(), 7),
-                            ).length
-                          }
-                        </strong>{" "}
-                        tasks due in 7 days <ArrowRight size={14} />
-                      </button>
-                    </div>
                     <form className="reminder-form" onSubmit={saveReminder}>
                       <label>
                         Remind me to
@@ -969,69 +937,35 @@ export default function Home({
                         ))
                       ) : (
                         <p className="muted">
-                          Add a follow-up you want to remember. This demo does
-                          not send emails or notifications.
+                          No reminders yet.
                         </p>
                       )}
                     </div>
                   </div>
                 </section>
-                {admin && (
-                  <section className="panel unassigned-panel">
-                    <div className="panel-heading">
-                      <div>
-                        <h2>
-                          Unassigned tasks{" "}
-                          <span className="count">
-                            {
-                              homeScope.filter(
-                                (t) => !t.owner && t.status !== "Done",
-                              ).length
-                            }
-                          </span>
-                        </h2>
-                        <p>Give every next step a clear owner.</p>
-                      </div>
-                      <Users size={18} />
-                    </div>
-                    <div className="unassigned-list">
-                      {homeScope
-                        .filter((t) => !t.owner && t.status !== "Done")
-                        .slice(0, 4)
-                        .map((t) => (
-                          <button key={t.id} onClick={() => setEditing(t.id)}>
-                            <span>
-                              <strong>{t.name}</strong>
-                              <small>
-                                {
-                                  programs.find((p) => p.id === t.programId)
-                                    ?.name
-                                }{" "}
-                                · {dateLabel(t.due)}
-                              </small>
-                            </span>
-                            <span className="assign-link">
-                              Assign <ChevronRight size={14} />
-                            </span>
-                          </button>
-                        ))}
-                      {!homeScope.some(
-                        (t) => !t.owner && t.status !== "Done",
-                      ) && (
-                        <p className="muted">
-                          All unfinished tasks have an owner.
-                        </p>
-                      )}
-                      <button
-                        className="text-button"
-                        onClick={() => openTasks("Unassigned")}
-                      >
-                        View all unassigned tasks <ArrowRight size={14} />
-                      </button>
-                    </div>
-                  </section>
-                )}
               </div>
+                <details className="panel activity activity-disclosure">
+                  <summary>Recent activity</summary>
+                  {store.activity
+                    .filter((a) => admin || a.text.startsWith(user.name + " "))
+                    .slice(0, 5)
+                    .map((a) => (
+                      <div className="activity-row" key={a.id}>
+                        <span className="activity-dot">
+                          <Check size={13} />
+                        </span>
+                        <div>
+                          <p>{a.text}</p>
+                          <small>
+                            {new Date(a.at).toLocaleTimeString("en-US", {
+                              hour: "numeric",
+                              minute: "2-digit",
+                            })}
+                          </small>
+                        </div>
+                      </div>
+                    ))}
+                </details>
               <section className="programs-section">
                 <div className="section-heading">
                   <div>
@@ -1046,7 +980,7 @@ export default function Home({
                         }
                       </span>
                     </h2>
-                    <p>A small step forward, across every program.</p>
+
                   </div>
                   <button
                     className="text-button"
@@ -1083,11 +1017,7 @@ export default function Home({
                           >
                             <img
                               className="program-photo"
-                              src={
-                                p.type === "Swim Safely Series"
-                                  ? "/brand/program-swim-safely.webp"
-                                  : "/brand/program-learn-swim.webp"
-                              }
+                              src={programPhoto(p.type)}
                               alt=""
                               onError={(e) => {
                                 e.currentTarget.style.display = "none";
@@ -1301,15 +1231,6 @@ export default function Home({
                       profiles.find((f) => f.id === currentProgram.profileId)
                         ?.name}
                   </span>
-                  {admin && !currentProgram.archivedAt && (
-                    <button
-                      className="primary"
-                      onClick={() => setAddingTask(true)}
-                    >
-                      <Plus size={16} />
-                      Add task
-                    </button>
-                  )}
                   {admin && !currentProgram.archivedAt && (
                     <div className="template-actions">
                       <button

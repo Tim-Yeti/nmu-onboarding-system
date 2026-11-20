@@ -1,0 +1,2858 @@
+{
+  "version": 1,
+  "programs": [
+    {
+      "id": "rec5fyOZJFXEUsvb8",
+      "name": "09/17/2026 - Seattle WA - Seattle University",
+      "type": "Swim Safely Series",
+      "city": "Seattle",
+      "state": "WA",
+      "region": "Seattle WA",
+      "start": "2026-09-17",
+      "siteId": "recfv0gvAQMpeFcS2",
+      "profileId": "recf7GiPt6S0ZjSBP",
+      "templateName": "NonYMCA"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "rec0Hj7mvALghSNaM",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec0wJhlhe4j4KWFB",
+      "name": "Update the planning sheet with actual participant counts",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-09-29",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "rec0VIjpEJZy3zbDJ",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recwtYN1065jnxt22",
+      "name": "Contact the winner to confirm contact details",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-10-20",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "rec1WWt38ATSE8KYA",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recVuRoRFQqdgZMT6",
+      "name": "Draft the program outline, dates and times",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-05-28",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "rec1myuHx7TZ3UGrA",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec6TJLhQc48I4Srd",
+      "name": "Contact host compliance about next steps for facility paperwork",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-25",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "rec2DWAUaaQOVqmBy",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec11umXp2DlZoz0i",
+      "name": "Send photos and video from the program to marketing",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-22",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "rec2U9K4eqlbxG86W",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recsiNb1BQRwHpMzX",
+      "name": "Create certificates for instructors",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-09-29",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "rec2aqURetRH2q9dS",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec88J2QMEyhlGzdw",
+      "name": "Post a final fundraising reminder",
+      "role": "Marketing Director",
+      "owner": "",
+      "due": "2026-09-12",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "rec2kSCEgFF5oiaia",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recsYVEBJTNwwIPkO",
+      "name": "Update registrations for cancellations and waitlist changes",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-09-15",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "rec2niUJ4LSSmarhj",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rectpfLpZkx4EkMNG",
+      "name": "Send the second volunteer update email",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-03",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "rec3I18jp4Y4U6hXZ",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recMztSBUY6LCEEzG",
+      "name": "Research funding opportunities",
+      "role": "Grant Writer",
+      "owner": "",
+      "due": "2026-05-28",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "rec3eifObuDMjbQN5",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec0Kw9WKF4ifKr3W",
+      "name": "Plan how to collect or return leftover supplies",
+      "role": "Operations Director",
+      "owner": "",
+      "due": "2026-09-27",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "rec3fVyJqMpGfNvc6",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recbrv0yNThZG9mMr",
+      "name": "Submit applications for funding opportunities",
+      "role": "Grant Writer",
+      "owner": "",
+      "due": "2026-05-28",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "rec3x50hQ1Wbbk6d8",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recTRowXMszlP8Lqn",
+      "name": "Confirm training materials are accessible",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-08-06",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "rec4JTmrwAItI5FpZ",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recjFhUUJw9iP0olA",
+      "name": "Publish a midweek progress post",
+      "role": "Marketing Director",
+      "owner": "",
+      "due": "2026-09-20",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "rec56QnwVbta7rCne",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recsSKvJzhGxpOqcu",
+      "name": "Ship or deliver supplies to the host site",
+      "role": "Operations Director",
+      "owner": "",
+      "due": "2026-08-27",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "rec5OydOYWFan3JY5",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recNvadVhpbMCLmoh",
+      "name": "Draft the post-program report",
+      "role": "Marketing Director",
+      "owner": "",
+      "due": "2026-10-06",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "rec5WUBIsMeMGzjFP",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recNb8sw3h8RWIQnz",
+      "name": "Build relationships with local community organizations and schools",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-07-23",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "rec694V1rsTGU266u",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recukf7n2HQoPnEAr",
+      "name": "Verify signed forms match registration records",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-09-27",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "rec6EhwmQEQzNocF1",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recQ3HQO8GUrAJRod",
+      "name": "Email certificates to instructors",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-29",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "rec6RVAWERd3Mr70A",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec9TPYaNomCjLKO1",
+      "name": "Invite local businesses to become sponsors",
+      "role": "Executive Director",
+      "owner": "",
+      "due": "2026-05-28",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "rec6TnxxW0M5gHZHp",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recDmGLe51zhMzu75",
+      "name": "Hold a kickoff meeting with host departments",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-05-28",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "rec6a43s79YhHaQlW",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recDnAdwRTTId2mY2",
+      "name": "Publish a celebratory post tagging partner groups",
+      "role": "Marketing Director",
+      "owner": "",
+      "due": "2026-10-13",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "rec6kfTVlOHWwUWIf",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rect9mVO5opW1Ds9q",
+      "name": "Send participants a final reminder",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-09-18",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "rec7BuWZ25z7H0uhE",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recxb4kGL47SRYnuE",
+      "name": "Remind volunteers who have not finished training",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-15",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "rec7flt1X6bclTo6c",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recuTLuB1Qy4ZKqmM",
+      "name": "Send attendance sheets to lead instructors",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-15",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "rec7leumfqZvWiK0d",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recyDqkDdzbiqMv0K",
+      "name": "Check in with lead instructors",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-20",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "rec8DnbQDoPxG6DS1",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recVVxrfCdF24SCEI",
+      "name": "Text families on the final day",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-09-22",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "rec9ORp61UBBea9EL",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recJTPYt1R4aE3K0x",
+      "name": "Archive the program folder",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-09-27",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recAaTfuWIHtJsDye",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recmVCdDnC1ZlUnkh",
+      "name": "Email volunteers a summary of day one",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-19",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recAbIi0WSElsz3hw",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recdYXSwlAEhJfT6H",
+      "name": "Email families a thank-you with next steps and a survey link",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-09-27",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recAfAD2P2XdxYACO",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recyfMjefFCDQjCeM",
+      "name": "Text families a two-day reminder",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-09-15",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recBXebUHT7AGzddc",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recIEHFpQUsveOlTu",
+      "name": "Send families a second survey reminder",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-10-06",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recBdyeFePKYRqiqM",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recoWZIu84XnGWrhs",
+      "name": "Arrange return shipping for remaining supplies",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-09-29",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recBsFR9oVHUY6zEb",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recG6sDq3oebmq2Jx",
+      "name": "Invite student athletes to sign up as volunteers",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-08-06",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recCoOuZ0UhqOQgcS",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recQOdqAqdpXVYapc",
+      "name": "Schedule the first meeting with the lead instructor",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-08-06",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recCz8eHpHa1xwFsZ",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recpnR2zPROdmlgIw",
+      "name": "Reconnect with the host coach about running the program again",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-11-17",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recD6pSDtmYO4UxEw",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recck3wPb0VFhGk7M",
+      "name": "Send the first volunteer announcement email",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-08-13",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recDcvXvN0pFknVf9",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recAQN9RxmNTXhIze",
+      "name": "Review and revise agreements as needed",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-05-28",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recDkEkUY5yP6ZK89",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recp7r5d41HZl99F5",
+      "name": "Send a custom update to donors who supported the campaign",
+      "role": "Marketing Director",
+      "owner": "",
+      "due": "2026-10-06",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recDxyNCYnIWNgYJj",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recZEzOyEh9OSNoCS",
+      "name": "Decide which agreement type will govern the partnership",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-05-28",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recEM1AIcjFN6ejso",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recFyRaJyxjGACPPb",
+      "name": "Add the program to the central tracking system",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-05-28",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recEREQp4Nm6KnfYW",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recHZHnpto0VCaQvK",
+      "name": "Check in with lead instructors after day one",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-19",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recERqIfJbMICRVDp",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recWyKngaNNVB3CKN",
+      "name": "Brief all relevant host departments on the program",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-05-28",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recEtxfGD0xPfJCo9",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recnOgB5T1CpdLEdt",
+      "name": "Send calendar invitations for the virtual training",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-03",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recF6tq40QbLvMCWS",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recx9eTrtTvoISbvF",
+      "name": "File the signed partnership agreement in the shared folder",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-07-23",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recFdUpPzXBbIv6Ro",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recWeRGa61kY5GD1O",
+      "name": "Update the contact list to remove families no longer participating",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-09-20",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recG5vHJgJbffQXKI",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recCNiR8Z337X0dlV",
+      "name": "Send the report to lead instructors, the coach and host compliance",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-10-13",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recGHICbqiVklhVwf",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recLpGSdhFaHtHnH5",
+      "name": "Send the day-four email to volunteers",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-21",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recH9ds3oM6X3zeUv",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec2NE7Rrzkqaerw5",
+      "name": "Collect safety-staff availability if the organization is providing it",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-08-20",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recHfpEZZ12hu03rY",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recuM1QrQ4Ec0I161",
+      "name": "Request standard participant release forms from the host",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-05-28",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recI1mwdOh8Pz8fq2",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recZgSIxlAuWsn8ra",
+      "name": "Finalize the family resources handout (print and digital versions)",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-08-27",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recLJ7bKLf4AqaJzK",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recjWqsN2KLayhw9m",
+      "name": "Send a follow-up reminder to local groups after one week",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-05-28",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recLZscoQ0WlukeFd",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recXNWOWshUUx2bd2",
+      "name": "Verify program details in the tracking system",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-08-20",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recLlj8hbT98Ye7Rn",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec8VgLb1erjz8z4h",
+      "name": "Run the virtual volunteer training",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-10",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recMvSfhCxQSTGBg8",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recS7oUN9Lu4oETS1",
+      "name": "Schedule the follow-up meeting for the same week",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-08-27",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recNK8hsHUoJUOjwH",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rectNwJsPLCSmi4X7",
+      "name": "Text families after day one and follow up with those who did not attend",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-09-19",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recNUQsxDpzAGmNhI",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recPL6IBz9QIodKpY",
+      "name": "Send lead instructors an encouraging message",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-18",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recO2o7JyvnuWCgo5",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recOCqAUb4ra2P8s7",
+      "name": "Email volunteers to thank them and ask for feedback",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-27",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recQCN71xeybAWmHS",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rechkONb1vrskTvPN",
+      "name": "Complete the program details in the shared planning sheet",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-05-28",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recQeVNcJ6BFdTmZb",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recArdn7Wzf0jygXF",
+      "name": "Send families a final survey reminder",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-10-13",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recQiOn2sTJj0U4OV",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec8u2XAG4sfaKhP9",
+      "name": "Ask lead instructors to share their experience online",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-10-06",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recQy3toO0PP5bKhT",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec8NR7eMjch6E27o",
+      "name": "Ask the host contact for introductions to local groups",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-05-28",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recRbbUlc3Za5lbNl",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "reccXpUpslrLAYHJ3",
+      "name": "Launch a joint fundraising campaign with the host",
+      "role": "Marketing Director",
+      "owner": "",
+      "due": "2026-06-25",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": [
+        "recQy3toO0PP5bKhT"
+      ]
+    },
+    {
+      "id": "recRjFDIqMsuwdkvG",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recMqkAQp2TXCD7rO",
+      "name": "Hold the first planning meeting with the lead instructor",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-08-27",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recS6wKg4K5ZFruWs",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recPc4382kmvmb91b",
+      "name": "Check current inventory of program supplies",
+      "role": "Operations Director",
+      "owner": "",
+      "due": "2026-08-06",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recSODCrzbaVIePs7",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recTjHzNxIuAFgxCr",
+      "name": "Collect uniform sizes from lead instructors",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-08-20",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recSrPTyto88yxPMN",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recZlzBdUsFYi9O3Z",
+      "name": "Send the volunteer roster to the host for screening",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-08-20",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recSzyPROBCDs6kVo",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recNQfsPpuRGQjYM3",
+      "name": "Invite business staff to volunteer",
+      "role": "Executive Director",
+      "owner": "",
+      "due": "2026-05-28",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recT3qimU2bAl72JD",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recpHluGiNMY3jZXJ",
+      "name": "Email volunteers on the final day",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-22",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recTJewxAKwrW32oK",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recuf9EiwHQeb83qN",
+      "name": "Text families a one-week reminder",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-10",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recUHIGnsPMwItZYp",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "reckB8zvXQg9DbPvY",
+      "name": "Text families who attended",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-09-20",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recUVgiCoKGhngyvh",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recSI1usnCCP22K8p",
+      "name": "Share the report with prospects who declined to sponsor",
+      "role": "Executive Director",
+      "owner": "",
+      "due": "2026-10-13",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recV3PJkHy1jBOvex",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recyYCavkQIJM6Tg8",
+      "name": "Test the registration system before it opens",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-08-13",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recW6ZxvdFfx6zJbn",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recWgil9sz3AVnxQv",
+      "name": "Approach financial institutions and companies about matching gifts",
+      "role": "Executive Director",
+      "owner": "",
+      "due": "2026-06-25",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recWh9r3enJIUMTxZ",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recwc778BkP1n73OG",
+      "name": "Review past donor records for local supporters and contact them",
+      "role": "Executive Director",
+      "owner": "",
+      "due": "2026-07-23",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recXw4fO3Jo6mHoaj",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recdhxoV5BaKzocWg",
+      "name": "Request in-kind donations of program supplies",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-07-23",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recY5vw18HztEvEwK",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recrhGMgik61Ene8u",
+      "name": "Set up a shared folder for the lead instructor",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-08-06",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recYXOBYDiPtZDUEe",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec87JlwkZkHksqhG",
+      "name": "Confirm the virtual training date and time",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-03",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recZWnPWT587npFBQ",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recg4JeDCE3wrPa7T",
+      "name": "Invite volunteers to follow the organization on social media",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-10-06",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recZy2vFHtmeZzxQ5",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recZbjAZOn7W91r9i",
+      "name": "Hold the fourth lead instructor meeting to walk through the daily plan",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-10",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recaS2MXjPc2sHRo7",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recgXeqUXUDGoVcjv",
+      "name": "Invite waitlisted families to register",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-08-13",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recb00qq8rY7jfg53",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recTBCPVJ1HAE9ttK",
+      "name": "Reach out to personal and board connections in the area",
+      "role": "Executive Director",
+      "owner": "",
+      "due": "2026-07-23",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recbHxmoPpEZdFRqp",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recFeQ4tybKO7IpJg",
+      "name": "Email lead instructors a follow-up",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-25",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recbJVM29JFxKoqSE",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recJihcxB2SKO5lyO",
+      "name": "Invite volunteers and donors to follow the organization on professional networks",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-10-06",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recbciGZcsqeKuJWz",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec9ncCaJVUrYjPDW",
+      "name": "Design the program flyer",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-08-13",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recblsPp1igZspdzy",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "reczQe6aE4vAZ7tN8",
+      "name": "Research follow-on options for participating families",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-08-20",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recblxPr9yO4lXFZo",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recuaiXqqOhEbxHBl",
+      "name": "Publish the backup schedule in the site folder",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-08-20",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recc8H6toNRcS7i5C",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "reca5VHOWGpc0fI4S",
+      "name": "Keep in regular contact with host staff",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-10",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "reccKEtxOWemuVV3S",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recwCE567A87jQBrr",
+      "name": "Notify selected lead instructors",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-08-20",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "reccw9sHzC7MRHlev",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec1CeauPpzC6SZ3h",
+      "name": "Coordinate a joint social media announcement with the host",
+      "role": "Marketing Director",
+      "owner": "",
+      "due": "2026-07-23",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "reccxGfSqkCklyoaN",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recZWFCEzTxRAYY3l",
+      "name": "Ask the host to share the fundraising post",
+      "role": "Marketing Director",
+      "owner": "",
+      "due": "2026-09-12",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recdNjsLNiaOaJnmi",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recUadUgzTa1iAhCF",
+      "name": "Check in with the host coach",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-20",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recdVU4exs9Rd7uQY",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recaBlAPJ3O2yGr8x",
+      "name": "Draw a winner for the survey incentive and document the process",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-10-20",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recdniCXpvXeUGPwN",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec0DRv9RGiUTk1JW",
+      "name": "Load the registration list into the messaging platform",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-09-10",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "rece7BjAIsw24ax5t",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recS0WjKskifGqBUt",
+      "name": "Publish a post recognizing donors and supporters",
+      "role": "Marketing Director",
+      "owner": "",
+      "due": "2026-10-13",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recemfpQe4TF38w5k",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recwZggpu4cA9LCWF",
+      "name": "Send the report to sponsors",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-10-13",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recf6JJvmn4i02PTW",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recXXA0o2Vzue0fCo",
+      "name": "Hold the third lead instructor meeting",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-10",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recfOYe9FJADnLyQt",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recrBEVri6JbQQhGq",
+      "name": "Consider offering volunteers an incentive for sharing posts",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-10-06",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recfcRi4AEO1HBRH8",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recEkqaYPeH4s6vq2",
+      "name": "Schedule a debrief with lead instructors",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-25",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recg6hrjPrPyeRgsd",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "reclOA2nNI3vdGbs9",
+      "name": "Send the incentive to the winner",
+      "role": "Operations Director",
+      "owner": "",
+      "due": "2026-10-20",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recgpby0rlyjRAFXi",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rech9GQPJSe5ilQKg",
+      "name": "Draft a fundraising appeal and set up a donation page",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-05-28",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recgu8Cj1fGLYmPk2",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recXAhi1p8AIZpNtd",
+      "name": "Reach out to partner contacts at the host site",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-05-28",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recgym1XjfJheqdg9",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recEpT7zCUxVuGPuZ",
+      "name": "Archive all shared folders",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-10-20",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "rechbmZrLqRaVUbJq",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recNmmcO8vLZcfNzU",
+      "name": "Send printed materials to the print shop",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-03",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recilNxkQCMqsh3ON",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec0g0JZqu2VrF35w",
+      "name": "Notify families who missed sessions about the attendance policy",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-09-20",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recioA5o6QWWe4gxh",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recZPiaGIT9INidk6",
+      "name": "Send the document checklist to lead instructors",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-03",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "reciwbTYjxaKAPV2l",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recvkGclACEvva7td",
+      "name": "Customize training quizzes for this site",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-08-13",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recjBxWVm3aKm8sdI",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec0ZlB1kMV9Ji9xf",
+      "name": "Send the host the required insurance paperwork for review",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-05-28",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recjCwsZGcvt00Au3",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recGD6LNBbICs3on8",
+      "name": "Ask the host contact to share the campaign with alumni",
+      "role": "Marketing Director",
+      "owner": "",
+      "due": "2026-06-25",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recjnWZQ4r0NfGLKn",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "reczimvqEcQclAbWJ",
+      "name": "Finalize the detailed preparation email to families",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-09-10",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "reck9EFCcHq71a4IC",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "reco74wliIGl6HnN0",
+      "name": "Collect availability from volunteers who cannot attend every session",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-08-20",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "reckhV0eZok7A5YT6",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec11OlQlpYqvwOdf",
+      "name": "Share the one-page sponsor summary with prospects",
+      "role": "Executive Director",
+      "owner": "",
+      "due": "2026-05-28",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recm8RjtjpIygsz5O",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recPTLkUVi42R54im",
+      "name": "Send the third volunteer update email",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-10",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recmOOKx9gdUQHBxu",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recSUf9SaI5PoKVO8",
+      "name": "Share the campaign with local clubs",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-06-25",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recn2MZb5d5Zrkakp",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec6UFewmcRXibZ8Y",
+      "name": "Align communications staff at both organizations on content plans",
+      "role": "Marketing Director",
+      "owner": "",
+      "due": "2026-08-27",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recn7vijRs2Am5FPP",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recDa8H6Dhh11H45w",
+      "name": "Remind lead instructors to submit attendance after each session",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-19",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recnDVXL0HusSLMvk",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "reclXZQKnl6Msr28y",
+      "name": "Send the day-one email to volunteers",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-18",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recna4zwFdum2k7iL",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "reclQYmbTTFo3AnmN",
+      "name": "Create a scheduling poll for the virtual training session",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-08-13",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "reco1FoCtnTW08IG6",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "reco2xPvbWxQaNxBk",
+      "name": "Compile a list of local clubs and teams to contact",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-05-28",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recokiKykd8Zd586Q",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recH9ohqcHCzfWNHV",
+      "name": "Schedule the fourth lead instructor meeting",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-10",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recpBK1qAMENzmijv",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "reczbUTyfKXaCVh1n",
+      "name": "Invite community contacts to register",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-08-13",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recpIIXRYpXOHKhkz",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec7lm9rMXwBIizpu",
+      "name": "Send final registration lists to the host",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-10",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recpsOIrt2TsrMg9P",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recSw8B4XDOYA1hxn",
+      "name": "Email families a one-week reminder",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-09-10",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recpweo3LeMxB51Y7",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recGs6pRONOobot1j",
+      "name": "Send the day-three email to volunteers",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-20",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recrR0w30aucBJDlO",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recsTixdqfcOcQwZA",
+      "name": "Record uniform sizes in the planning sheet",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-08-20",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recrjGuLwgIsW6vcq",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec07XHTCJBLF03Jw",
+      "name": "Send the host a summary of program responsibilities",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-05-28",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "rect4Y3pijUQ9Zm9n",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec6eX9Vv7ESzzHAQ",
+      "name": "Add new partner organizations to the tracking system for future programs",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-10-20",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recu8VgghQ5oEqoSu",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recbqCWRBMtVzNIJ8",
+      "name": "Translate the flyer into a second language",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-08-13",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recuWGprImc4XpUeC",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec13FyfAEpHsIuNm",
+      "name": "Set up folders for post-program records",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-09-25",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recub56FVpiWr4HuJ",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recpzvKfo6VczUlj2",
+      "name": "Select lead instructors",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-08-20",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recuyJC46ST1SAhJl",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec6bSxieRMeMT3Cg",
+      "name": "Verify the planning sheet is accurate",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-08-20",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recv5Wzxm8tkRwYXf",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recZ9Jft4TBwFOCvN",
+      "name": "Send families the detailed preparation email",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-09-13",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recvzdOfD3rmJ7jrW",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recHBaKfkIVM40AOC",
+      "name": "Publish the report online",
+      "role": "Marketing Director",
+      "owner": "",
+      "due": "2026-10-13",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recwCbEE0WrGGQDF9",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recdAPQoKN5jIAct0",
+      "name": "Set up a dedicated folder for this host site",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-08-06",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recwEYFMaVoFHA4iY",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recW0r4ByRA1yYrzE",
+      "name": "Send personalized thank-you notes to donors",
+      "role": "Marketing Director",
+      "owner": "",
+      "due": "2026-10-06",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recwjFKyZTWKRlaDh",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recYXz1uKyfzp7cAl",
+      "name": "Share training completion status with lead instructors",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-12",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "recwoPIZJQB5rk2sP",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "rec3zL4PK8Liytpx8",
+      "name": "Text volunteers on the final day",
+      "role": "Program Manager",
+      "owner": "",
+      "due": "2026-09-22",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "recxBRz6v8bcLbujB",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recw1ls84EfEPm193",
+      "name": "Email local groups to request volunteers and donations",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-05-28",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "reczVzSRYxG8IilOZ",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recAuU0OBfk68LhG6",
+      "name": "Research potential local business partners",
+      "role": "Executive Director",
+      "owner": "",
+      "due": "2026-05-28",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    },
+    {
+      "id": "reczlHOxARxqKNt7n",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recCpD2IuEgrgltM2",
+      "name": "Compile program data for reporting",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-09-27",
+      "status": "Not started",
+      "notes": "",
+      "phase": "After program",
+      "dependencies": []
+    },
+    {
+      "id": "reczvz8BUkfH1lKhw",
+      "programId": "rec5fyOZJFXEUsvb8",
+      "stepId": "recmwG42eNKr6rdKs",
+      "name": "Keep draft resources hidden until the program starts",
+      "role": "Program Assistant",
+      "owner": "",
+      "due": "2026-08-06",
+      "status": "Not started",
+      "notes": "",
+      "phase": "Before program",
+      "dependencies": []
+    }
+  ],
+  "templates": [
+    {
+      "id": "recZ04Qap6ksXhDge",
+      "name": "YMCA",
+      "type": "Swim Safely Series",
+      "steps": []
+    },
+    {
+      "id": "recf7GiPt6S0ZjSBP",
+      "name": "NonYMCA",
+      "type": "Swim Safely Series",
+      "steps": [
+        {
+          "id": "rec07XHTCJBLF03Jw",
+          "name": "Send the host a summary of program responsibilities",
+          "role": "Program Manager",
+          "offset": -112,
+          "phase": "Before program"
+        },
+        {
+          "id": "rec0DRv9RGiUTk1JW",
+          "name": "Load the registration list into the messaging platform",
+          "role": "Program Assistant",
+          "offset": -7,
+          "phase": "Before program"
+        },
+        {
+          "id": "rec0Kw9WKF4ifKr3W",
+          "name": "Plan how to collect or return leftover supplies",
+          "role": "Operations Director",
+          "offset": 10,
+          "phase": "After program"
+        },
+        {
+          "id": "rec0ZlB1kMV9Ji9xf",
+          "name": "Send the host the required insurance paperwork for review",
+          "role": "Program Manager",
+          "offset": -112,
+          "phase": "Before program"
+        },
+        {
+          "id": "rec0g0JZqu2VrF35w",
+          "name": "Notify families who missed sessions about the attendance policy",
+          "role": "Program Assistant",
+          "offset": 3,
+          "phase": "After program"
+        },
+        {
+          "id": "rec0wJhlhe4j4KWFB",
+          "name": "Update the planning sheet with actual participant counts",
+          "role": "Program Assistant",
+          "offset": 12,
+          "phase": "After program"
+        },
+        {
+          "id": "rec11OlQlpYqvwOdf",
+          "name": "Share the one-page sponsor summary with prospects",
+          "role": "Executive Director",
+          "offset": -112,
+          "phase": "Before program"
+        },
+        {
+          "id": "rec11umXp2DlZoz0i",
+          "name": "Send photos and video from the program to marketing",
+          "role": "Program Manager",
+          "offset": 5,
+          "phase": "After program"
+        },
+        {
+          "id": "rec13FyfAEpHsIuNm",
+          "name": "Set up folders for post-program records",
+          "role": "Program Assistant",
+          "offset": 8,
+          "phase": "After program"
+        },
+        {
+          "id": "rec1CeauPpzC6SZ3h",
+          "name": "Coordinate a joint social media announcement with the host",
+          "role": "Marketing Director",
+          "offset": -56,
+          "phase": "Before program"
+        },
+        {
+          "id": "rec2NE7Rrzkqaerw5",
+          "name": "Collect safety-staff availability if the organization is providing it",
+          "role": "Program Manager",
+          "offset": -28,
+          "phase": "Before program"
+        },
+        {
+          "id": "rec3zL4PK8Liytpx8",
+          "name": "Text volunteers on the final day",
+          "role": "Program Manager",
+          "offset": 5,
+          "phase": "After program"
+        },
+        {
+          "id": "rec6TJLhQc48I4Srd",
+          "name": "Contact host compliance about next steps for facility paperwork",
+          "role": "Program Manager",
+          "offset": 8,
+          "phase": "After program"
+        },
+        {
+          "id": "rec6UFewmcRXibZ8Y",
+          "name": "Align communications staff at both organizations on content plans",
+          "role": "Marketing Director",
+          "offset": -21,
+          "phase": "Before program"
+        },
+        {
+          "id": "rec6bSxieRMeMT3Cg",
+          "name": "Verify the planning sheet is accurate",
+          "role": "Program Assistant",
+          "offset": -28,
+          "phase": "Before program"
+        },
+        {
+          "id": "rec6eX9Vv7ESzzHAQ",
+          "name": "Add new partner organizations to the tracking system for future programs",
+          "role": "Program Assistant",
+          "offset": 33,
+          "phase": "After program"
+        },
+        {
+          "id": "rec7lm9rMXwBIizpu",
+          "name": "Send final registration lists to the host",
+          "role": "Program Manager",
+          "offset": -7,
+          "phase": "Before program"
+        },
+        {
+          "id": "rec87JlwkZkHksqhG",
+          "name": "Confirm the virtual training date and time",
+          "role": "Program Manager",
+          "offset": -14,
+          "phase": "Before program"
+        },
+        {
+          "id": "rec88J2QMEyhlGzdw",
+          "name": "Post a final fundraising reminder",
+          "role": "Marketing Director",
+          "offset": -5,
+          "phase": "Before program"
+        },
+        {
+          "id": "rec8NR7eMjch6E27o",
+          "name": "Ask the host contact for introductions to local groups",
+          "role": "Program Manager",
+          "offset": -112,
+          "phase": "Before program"
+        },
+        {
+          "id": "rec8VgLb1erjz8z4h",
+          "name": "Run the virtual volunteer training",
+          "role": "Program Manager",
+          "offset": -7,
+          "phase": "Before program"
+        },
+        {
+          "id": "rec8u2XAG4sfaKhP9",
+          "name": "Ask lead instructors to share their experience online",
+          "role": "Program Manager",
+          "offset": 19,
+          "phase": "After program"
+        },
+        {
+          "id": "rec9TPYaNomCjLKO1",
+          "name": "Invite local businesses to become sponsors",
+          "role": "Executive Director",
+          "offset": -112,
+          "phase": "Before program"
+        },
+        {
+          "id": "rec9ncCaJVUrYjPDW",
+          "name": "Design the program flyer",
+          "role": "Program Manager",
+          "offset": -35,
+          "phase": "Before program"
+        },
+        {
+          "id": "recAQN9RxmNTXhIze",
+          "name": "Review and revise agreements as needed",
+          "role": "Program Manager",
+          "offset": -112,
+          "phase": "Before program"
+        },
+        {
+          "id": "recArdn7Wzf0jygXF",
+          "name": "Send families a final survey reminder",
+          "role": "Program Assistant",
+          "offset": 26,
+          "phase": "After program"
+        },
+        {
+          "id": "recAuU0OBfk68LhG6",
+          "name": "Research potential local business partners",
+          "role": "Executive Director",
+          "offset": -112,
+          "phase": "Before program"
+        },
+        {
+          "id": "recCNiR8Z337X0dlV",
+          "name": "Send the report to lead instructors, the coach and host compliance",
+          "role": "Program Manager",
+          "offset": 26,
+          "phase": "After program"
+        },
+        {
+          "id": "recCpD2IuEgrgltM2",
+          "name": "Compile program data for reporting",
+          "role": "Program Assistant",
+          "offset": 10,
+          "phase": "After program"
+        },
+        {
+          "id": "recDa8H6Dhh11H45w",
+          "name": "Remind lead instructors to submit attendance after each session",
+          "role": "Program Manager",
+          "offset": 2,
+          "phase": "After program"
+        },
+        {
+          "id": "recDmGLe51zhMzu75",
+          "name": "Hold a kickoff meeting with host departments",
+          "role": "Program Manager",
+          "offset": -112,
+          "phase": "Before program"
+        },
+        {
+          "id": "recDnAdwRTTId2mY2",
+          "name": "Publish a celebratory post tagging partner groups",
+          "role": "Marketing Director",
+          "offset": 26,
+          "phase": "After program"
+        },
+        {
+          "id": "recEkqaYPeH4s6vq2",
+          "name": "Schedule a debrief with lead instructors",
+          "role": "Program Manager",
+          "offset": 8,
+          "phase": "After program"
+        },
+        {
+          "id": "recEpT7zCUxVuGPuZ",
+          "name": "Archive all shared folders",
+          "role": "Program Assistant",
+          "offset": 33,
+          "phase": "After program"
+        },
+        {
+          "id": "recFeQ4tybKO7IpJg",
+          "name": "Email lead instructors a follow-up",
+          "role": "Program Manager",
+          "offset": 8,
+          "phase": "After program"
+        },
+        {
+          "id": "recFyRaJyxjGACPPb",
+          "name": "Add the program to the central tracking system",
+          "role": "Program Assistant",
+          "offset": -112,
+          "phase": "Before program"
+        },
+        {
+          "id": "recG6sDq3oebmq2Jx",
+          "name": "Invite student athletes to sign up as volunteers",
+          "role": "Program Manager",
+          "offset": -42,
+          "phase": "Before program"
+        },
+        {
+          "id": "recGD6LNBbICs3on8",
+          "name": "Ask the host contact to share the campaign with alumni",
+          "role": "Marketing Director",
+          "offset": -84,
+          "phase": "Before program"
+        },
+        {
+          "id": "recGs6pRONOobot1j",
+          "name": "Send the day-three email to volunteers",
+          "role": "Program Manager",
+          "offset": 3,
+          "phase": "After program"
+        },
+        {
+          "id": "recH9ohqcHCzfWNHV",
+          "name": "Schedule the fourth lead instructor meeting",
+          "role": "Program Manager",
+          "offset": -7,
+          "phase": "Before program"
+        },
+        {
+          "id": "recHBaKfkIVM40AOC",
+          "name": "Publish the report online",
+          "role": "Marketing Director",
+          "offset": 26,
+          "phase": "After program"
+        },
+        {
+          "id": "recHZHnpto0VCaQvK",
+          "name": "Check in with lead instructors after day one",
+          "role": "Program Manager",
+          "offset": 2,
+          "phase": "After program"
+        },
+        {
+          "id": "recIEHFpQUsveOlTu",
+          "name": "Send families a second survey reminder",
+          "role": "Program Assistant",
+          "offset": 19,
+          "phase": "After program"
+        },
+        {
+          "id": "recJTPYt1R4aE3K0x",
+          "name": "Archive the program folder",
+          "role": "Program Assistant",
+          "offset": 10,
+          "phase": "After program"
+        },
+        {
+          "id": "recJihcxB2SKO5lyO",
+          "name": "Invite volunteers and donors to follow the organization on professional networks",
+          "role": "Program Manager",
+          "offset": 19,
+          "phase": "After program"
+        },
+        {
+          "id": "recLpGSdhFaHtHnH5",
+          "name": "Send the day-four email to volunteers",
+          "role": "Program Manager",
+          "offset": 4,
+          "phase": "After program"
+        },
+        {
+          "id": "recMqkAQp2TXCD7rO",
+          "name": "Hold the first planning meeting with the lead instructor",
+          "role": "Program Manager",
+          "offset": -21,
+          "phase": "Before program"
+        },
+        {
+          "id": "recMztSBUY6LCEEzG",
+          "name": "Research funding opportunities",
+          "role": "Grant Writer",
+          "offset": -112,
+          "phase": "Before program"
+        },
+        {
+          "id": "recNQfsPpuRGQjYM3",
+          "name": "Invite business staff to volunteer",
+          "role": "Executive Director",
+          "offset": -112,
+          "phase": "Before program"
+        },
+        {
+          "id": "recNb8sw3h8RWIQnz",
+          "name": "Build relationships with local community organizations and schools",
+          "role": "Program Assistant",
+          "offset": -56,
+          "phase": "Before program"
+        },
+        {
+          "id": "recNmmcO8vLZcfNzU",
+          "name": "Send printed materials to the print shop",
+          "role": "Program Manager",
+          "offset": -14,
+          "phase": "Before program"
+        },
+        {
+          "id": "recNvadVhpbMCLmoh",
+          "name": "Draft the post-program report",
+          "role": "Marketing Director",
+          "offset": 19,
+          "phase": "After program"
+        },
+        {
+          "id": "recOCqAUb4ra2P8s7",
+          "name": "Email volunteers to thank them and ask for feedback",
+          "role": "Program Manager",
+          "offset": 10,
+          "phase": "After program"
+        },
+        {
+          "id": "recPL6IBz9QIodKpY",
+          "name": "Send lead instructors an encouraging message",
+          "role": "Program Manager",
+          "offset": 1,
+          "phase": "After program"
+        },
+        {
+          "id": "recPTLkUVi42R54im",
+          "name": "Send the third volunteer update email",
+          "role": "Program Manager",
+          "offset": -7,
+          "phase": "Before program"
+        },
+        {
+          "id": "recPc4382kmvmb91b",
+          "name": "Check current inventory of program supplies",
+          "role": "Operations Director",
+          "offset": -42,
+          "phase": "Before program"
+        },
+        {
+          "id": "recQ3HQO8GUrAJRod",
+          "name": "Email certificates to instructors",
+          "role": "Program Manager",
+          "offset": 12,
+          "phase": "After program"
+        },
+        {
+          "id": "recQOdqAqdpXVYapc",
+          "name": "Schedule the first meeting with the lead instructor",
+          "role": "Program Manager",
+          "offset": -42,
+          "phase": "Before program"
+        },
+        {
+          "id": "recS0WjKskifGqBUt",
+          "name": "Publish a post recognizing donors and supporters",
+          "role": "Marketing Director",
+          "offset": 26,
+          "phase": "After program"
+        },
+        {
+          "id": "recS7oUN9Lu4oETS1",
+          "name": "Schedule the follow-up meeting for the same week",
+          "role": "Program Manager",
+          "offset": -21,
+          "phase": "Before program"
+        },
+        {
+          "id": "recSI1usnCCP22K8p",
+          "name": "Share the report with prospects who declined to sponsor",
+          "role": "Executive Director",
+          "offset": 26,
+          "phase": "After program"
+        },
+        {
+          "id": "recSUf9SaI5PoKVO8",
+          "name": "Share the campaign with local clubs",
+          "role": "Program Assistant",
+          "offset": -84,
+          "phase": "Before program"
+        },
+        {
+          "id": "recSw8B4XDOYA1hxn",
+          "name": "Email families a one-week reminder",
+          "role": "Program Assistant",
+          "offset": -7,
+          "phase": "Before program"
+        },
+        {
+          "id": "recTBCPVJ1HAE9ttK",
+          "name": "Reach out to personal and board connections in the area",
+          "role": "Executive Director",
+          "offset": -56,
+          "phase": "Before program"
+        },
+        {
+          "id": "recTRowXMszlP8Lqn",
+          "name": "Confirm training materials are accessible",
+          "role": "Program Assistant",
+          "offset": -42,
+          "phase": "Before program"
+        },
+        {
+          "id": "recTjHzNxIuAFgxCr",
+          "name": "Collect uniform sizes from lead instructors",
+          "role": "Program Manager",
+          "offset": -28,
+          "phase": "Before program"
+        },
+        {
+          "id": "recUadUgzTa1iAhCF",
+          "name": "Check in with the host coach",
+          "role": "Program Manager",
+          "offset": 3,
+          "phase": "After program"
+        },
+        {
+          "id": "recVVxrfCdF24SCEI",
+          "name": "Text families on the final day",
+          "role": "Program Assistant",
+          "offset": 5,
+          "phase": "After program"
+        },
+        {
+          "id": "recVuRoRFQqdgZMT6",
+          "name": "Draft the program outline, dates and times",
+          "role": "Program Manager",
+          "offset": -112,
+          "phase": "Before program"
+        },
+        {
+          "id": "recW0r4ByRA1yYrzE",
+          "name": "Send personalized thank-you notes to donors",
+          "role": "Marketing Director",
+          "offset": 19,
+          "phase": "After program"
+        },
+        {
+          "id": "recWeRGa61kY5GD1O",
+          "name": "Update the contact list to remove families no longer participating",
+          "role": "Program Assistant",
+          "offset": 3,
+          "phase": "After program"
+        },
+        {
+          "id": "recWgil9sz3AVnxQv",
+          "name": "Approach financial institutions and companies about matching gifts",
+          "role": "Executive Director",
+          "offset": -84,
+          "phase": "Before program"
+        },
+        {
+          "id": "recWyKngaNNVB3CKN",
+          "name": "Brief all relevant host departments on the program",
+          "role": "Program Manager",
+          "offset": -112,
+          "phase": "Before program"
+        },
+        {
+          "id": "recXAhi1p8AIZpNtd",
+          "name": "Reach out to partner contacts at the host site",
+          "role": "Program Manager",
+          "offset": -112,
+          "phase": "Before program"
+        },
+        {
+          "id": "recXNWOWshUUx2bd2",
+          "name": "Verify program details in the tracking system",
+          "role": "Program Assistant",
+          "offset": -28,
+          "phase": "Before program"
+        },
+        {
+          "id": "recXXA0o2Vzue0fCo",
+          "name": "Hold the third lead instructor meeting",
+          "role": "Program Manager",
+          "offset": -7,
+          "phase": "Before program"
+        },
+        {
+          "id": "recYXz1uKyfzp7cAl",
+          "name": "Share training completion status with lead instructors",
+          "role": "Program Manager",
+          "offset": -5,
+          "phase": "Before program"
+        },
+        {
+          "id": "recZ9Jft4TBwFOCvN",
+          "name": "Send families the detailed preparation email",
+          "role": "Program Assistant",
+          "offset": -4,
+          "phase": "Before program"
+        },
+        {
+          "id": "recZEzOyEh9OSNoCS",
+          "name": "Decide which agreement type will govern the partnership",
+          "role": "Program Manager",
+          "offset": -112,
+          "phase": "Before program"
+        },
+        {
+          "id": "recZPiaGIT9INidk6",
+          "name": "Send the document checklist to lead instructors",
+          "role": "Program Manager",
+          "offset": -14,
+          "phase": "Before program"
+        },
+        {
+          "id": "recZWFCEzTxRAYY3l",
+          "name": "Ask the host to share the fundraising post",
+          "role": "Marketing Director",
+          "offset": -5,
+          "phase": "Before program"
+        },
+        {
+          "id": "recZbjAZOn7W91r9i",
+          "name": "Hold the fourth lead instructor meeting to walk through the daily plan",
+          "role": "Program Manager",
+          "offset": -7,
+          "phase": "Before program"
+        },
+        {
+          "id": "recZgSIxlAuWsn8ra",
+          "name": "Finalize the family resources handout (print and digital versions)",
+          "role": "Program Assistant",
+          "offset": -21,
+          "phase": "Before program"
+        },
+        {
+          "id": "recZlzBdUsFYi9O3Z",
+          "name": "Send the volunteer roster to the host for screening",
+          "role": "Program Manager",
+          "offset": -28,
+          "phase": "Before program"
+        },
+        {
+          "id": "reca5VHOWGpc0fI4S",
+          "name": "Keep in regular contact with host staff",
+          "role": "Program Manager",
+          "offset": -7,
+          "phase": "Before program"
+        },
+        {
+          "id": "recaBlAPJ3O2yGr8x",
+          "name": "Draw a winner for the survey incentive and document the process",
+          "role": "Program Manager",
+          "offset": 33,
+          "phase": "After program"
+        },
+        {
+          "id": "recbqCWRBMtVzNIJ8",
+          "name": "Translate the flyer into a second language",
+          "role": "Program Assistant",
+          "offset": -35,
+          "phase": "Before program"
+        },
+        {
+          "id": "recbrv0yNThZG9mMr",
+          "name": "Submit applications for funding opportunities",
+          "role": "Grant Writer",
+          "offset": -112,
+          "phase": "Before program"
+        },
+        {
+          "id": "reccXpUpslrLAYHJ3",
+          "name": "Launch a joint fundraising campaign with the host",
+          "role": "Marketing Director",
+          "offset": -84,
+          "phase": "Before program",
+          "prerequisite": "rec8NR7eMjch6E27o"
+        },
+        {
+          "id": "recck3wPb0VFhGk7M",
+          "name": "Send the first volunteer announcement email",
+          "role": "Program Manager",
+          "offset": -35,
+          "phase": "Before program"
+        },
+        {
+          "id": "recdAPQoKN5jIAct0",
+          "name": "Set up a dedicated folder for this host site",
+          "role": "Program Assistant",
+          "offset": -42,
+          "phase": "Before program"
+        },
+        {
+          "id": "recdYXSwlAEhJfT6H",
+          "name": "Email families a thank-you with next steps and a survey link",
+          "role": "Program Assistant",
+          "offset": 10,
+          "phase": "After program"
+        },
+        {
+          "id": "recdhxoV5BaKzocWg",
+          "name": "Request in-kind donations of program supplies",
+          "role": "Program Manager",
+          "offset": -56,
+          "phase": "Before program"
+        },
+        {
+          "id": "recg4JeDCE3wrPa7T",
+          "name": "Invite volunteers to follow the organization on social media",
+          "role": "Program Manager",
+          "offset": 19,
+          "phase": "After program"
+        },
+        {
+          "id": "recgXeqUXUDGoVcjv",
+          "name": "Invite waitlisted families to register",
+          "role": "Program Assistant",
+          "offset": -35,
+          "phase": "Before program"
+        },
+        {
+          "id": "rech9GQPJSe5ilQKg",
+          "name": "Draft a fundraising appeal and set up a donation page",
+          "role": "Program Manager",
+          "offset": -112,
+          "phase": "Before program"
+        },
+        {
+          "id": "rechkONb1vrskTvPN",
+          "name": "Complete the program details in the shared planning sheet",
+          "role": "Program Assistant",
+          "offset": -112,
+          "phase": "Before program"
+        },
+        {
+          "id": "recjFhUUJw9iP0olA",
+          "name": "Publish a midweek progress post",
+          "role": "Marketing Director",
+          "offset": 3,
+          "phase": "After program"
+        },
+        {
+          "id": "recjWqsN2KLayhw9m",
+          "name": "Send a follow-up reminder to local groups after one week",
+          "role": "Program Assistant",
+          "offset": -112,
+          "phase": "Before program"
+        },
+        {
+          "id": "reckB8zvXQg9DbPvY",
+          "name": "Text families who attended",
+          "role": "Program Assistant",
+          "offset": 3,
+          "phase": "After program"
+        },
+        {
+          "id": "reclOA2nNI3vdGbs9",
+          "name": "Send the incentive to the winner",
+          "role": "Operations Director",
+          "offset": 33,
+          "phase": "After program"
+        },
+        {
+          "id": "reclQYmbTTFo3AnmN",
+          "name": "Create a scheduling poll for the virtual training session",
+          "role": "Program Manager",
+          "offset": -35,
+          "phase": "Before program"
+        },
+        {
+          "id": "reclXZQKnl6Msr28y",
+          "name": "Send the day-one email to volunteers",
+          "role": "Program Manager",
+          "offset": 1,
+          "phase": "After program"
+        },
+        {
+          "id": "recmVCdDnC1ZlUnkh",
+          "name": "Email volunteers a summary of day one",
+          "role": "Program Manager",
+          "offset": 2,
+          "phase": "After program"
+        },
+        {
+          "id": "recmwG42eNKr6rdKs",
+          "name": "Keep draft resources hidden until the program starts",
+          "role": "Program Assistant",
+          "offset": -42,
+          "phase": "Before program"
+        },
+        {
+          "id": "recnOgB5T1CpdLEdt",
+          "name": "Send calendar invitations for the virtual training",
+          "role": "Program Manager",
+          "offset": -14,
+          "phase": "Before program"
+        },
+        {
+          "id": "reco2xPvbWxQaNxBk",
+          "name": "Compile a list of local clubs and teams to contact",
+          "role": "Program Assistant",
+          "offset": -112,
+          "phase": "Before program"
+        },
+        {
+          "id": "reco74wliIGl6HnN0",
+          "name": "Collect availability from volunteers who cannot attend every session",
+          "role": "Program Manager",
+          "offset": -28,
+          "phase": "Before program"
+        },
+        {
+          "id": "recoWZIu84XnGWrhs",
+          "name": "Arrange return shipping for remaining supplies",
+          "role": "Program Assistant",
+          "offset": 12,
+          "phase": "After program"
+        },
+        {
+          "id": "recp7r5d41HZl99F5",
+          "name": "Send a custom update to donors who supported the campaign",
+          "role": "Marketing Director",
+          "offset": 19,
+          "phase": "After program"
+        },
+        {
+          "id": "recpHluGiNMY3jZXJ",
+          "name": "Email volunteers on the final day",
+          "role": "Program Manager",
+          "offset": 5,
+          "phase": "After program"
+        },
+        {
+          "id": "recpnR2zPROdmlgIw",
+          "name": "Reconnect with the host coach about running the program again",
+          "role": "Program Manager",
+          "offset": 61,
+          "phase": "After program"
+        },
+        {
+          "id": "recpzvKfo6VczUlj2",
+          "name": "Select lead instructors",
+          "role": "Program Manager",
+          "offset": -28,
+          "phase": "Before program"
+        },
+        {
+          "id": "recrBEVri6JbQQhGq",
+          "name": "Consider offering volunteers an incentive for sharing posts",
+          "role": "Program Manager",
+          "offset": 19,
+          "phase": "After program"
+        },
+        {
+          "id": "recrhGMgik61Ene8u",
+          "name": "Set up a shared folder for the lead instructor",
+          "role": "Program Manager",
+          "offset": -42,
+          "phase": "Before program"
+        },
+        {
+          "id": "recsSKvJzhGxpOqcu",
+          "name": "Ship or deliver supplies to the host site",
+          "role": "Operations Director",
+          "offset": -21,
+          "phase": "Before program"
+        },
+        {
+          "id": "recsTixdqfcOcQwZA",
+          "name": "Record uniform sizes in the planning sheet",
+          "role": "Program Manager",
+          "offset": -28,
+          "phase": "Before program"
+        },
+        {
+          "id": "recsYVEBJTNwwIPkO",
+          "name": "Update registrations for cancellations and waitlist changes",
+          "role": "Program Assistant",
+          "offset": -2,
+          "phase": "Before program"
+        },
+        {
+          "id": "recsiNb1BQRwHpMzX",
+          "name": "Create certificates for instructors",
+          "role": "Program Assistant",
+          "offset": 12,
+          "phase": "After program"
+        },
+        {
+          "id": "rect9mVO5opW1Ds9q",
+          "name": "Send participants a final reminder",
+          "role": "Program Assistant",
+          "offset": 1,
+          "phase": "After program"
+        },
+        {
+          "id": "rectNwJsPLCSmi4X7",
+          "name": "Text families after day one and follow up with those who did not attend",
+          "role": "Program Assistant",
+          "offset": 2,
+          "phase": "After program"
+        },
+        {
+          "id": "rectpfLpZkx4EkMNG",
+          "name": "Send the second volunteer update email",
+          "role": "Program Manager",
+          "offset": -14,
+          "phase": "Before program"
+        },
+        {
+          "id": "recuM1QrQ4Ec0I161",
+          "name": "Request standard participant release forms from the host",
+          "role": "Program Manager",
+          "offset": -112,
+          "phase": "Before program"
+        },
+        {
+          "id": "recuTLuB1Qy4ZKqmM",
+          "name": "Send attendance sheets to lead instructors",
+          "role": "Program Manager",
+          "offset": -2,
+          "phase": "Before program"
+        },
+        {
+          "id": "recuaiXqqOhEbxHBl",
+          "name": "Publish the backup schedule in the site folder",
+          "role": "Program Manager",
+          "offset": -28,
+          "phase": "Before program"
+        },
+        {
+          "id": "recuf9EiwHQeb83qN",
+          "name": "Text families a one-week reminder",
+          "role": "Program Manager",
+          "offset": -7,
+          "phase": "Before program"
+        },
+        {
+          "id": "recukf7n2HQoPnEAr",
+          "name": "Verify signed forms match registration records",
+          "role": "Program Assistant",
+          "offset": 10,
+          "phase": "After program"
+        },
+        {
+          "id": "recvkGclACEvva7td",
+          "name": "Customize training quizzes for this site",
+          "role": "Program Assistant",
+          "offset": -35,
+          "phase": "Before program"
+        },
+        {
+          "id": "recw1ls84EfEPm193",
+          "name": "Email local groups to request volunteers and donations",
+          "role": "Program Assistant",
+          "offset": -112,
+          "phase": "Before program"
+        },
+        {
+          "id": "recwCE567A87jQBrr",
+          "name": "Notify selected lead instructors",
+          "role": "Program Manager",
+          "offset": -28,
+          "phase": "Before program"
+        },
+        {
+          "id": "recwZggpu4cA9LCWF",
+          "name": "Send the report to sponsors",
+          "role": "Program Manager",
+          "offset": 26,
+          "phase": "After program"
+        },
+        {
+          "id": "recwc778BkP1n73OG",
+          "name": "Review past donor records for local supporters and contact them",
+          "role": "Executive Director",
+          "offset": -56,
+          "phase": "Before program"
+        },
+        {
+          "id": "recwtYN1065jnxt22",
+          "name": "Contact the winner to confirm contact details",
+          "role": "Program Assistant",
+          "offset": 33,
+          "phase": "After program"
+        },
+        {
+          "id": "recx9eTrtTvoISbvF",
+          "name": "File the signed partnership agreement in the shared folder",
+          "role": "Program Manager",
+          "offset": -56,
+          "phase": "Before program"
+        },
+        {
+          "id": "recxb4kGL47SRYnuE",
+          "name": "Remind volunteers who have not finished training",
+          "role": "Program Manager",
+          "offset": -2,
+          "phase": "Before program"
+        },
+        {
+          "id": "recyDqkDdzbiqMv0K",
+          "name": "Check in with lead instructors",
+          "role": "Program Manager",
+          "offset": 3,
+          "phase": "After program"
+        },
+        {
+          "id": "recyYCavkQIJM6Tg8",
+          "name": "Test the registration system before it opens",
+          "role": "Program Assistant",
+          "offset": -35,
+          "phase": "Before program"
+        },
+        {
+          "id": "recyfMjefFCDQjCeM",
+          "name": "Text families a two-day reminder",
+          "role": "Program Assistant",
+          "offset": -2,
+          "phase": "Before program"
+        },
+        {
+          "id": "reczQe6aE4vAZ7tN8",
+          "name": "Research follow-on options for participating families",
+          "role": "Program Assistant",
+          "offset": -28,
+          "phase": "Before program"
+        },
+        {
+          "id": "reczbUTyfKXaCVh1n",
+          "name": "Invite community contacts to register",
+          "role": "Program Assistant",
+          "offset": -35,
+          "phase": "Before program"
+        },
+        {
+          "id": "reczimvqEcQclAbWJ",
+          "name": "Finalize the detailed preparation email to families",
+          "role": "Program Assistant",
+          "offset": -7,
+          "phase": "Before program"
+        }
+      ]
+    }
+  ],
+  "activity": []
+}
