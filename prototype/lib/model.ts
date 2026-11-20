@@ -1,6 +1,6 @@
 export type Status = "Not started" | "In progress" | "Done";
 export type ProgramType = "Swim Safely Series" | "Learn-to-Swim";
-export type AccessLevel = "Administrator" | "Task Collaborator";
+export type AccessLevel = "Admin" | "Staff" | "External Partner";
 export type OrganizationType = "NMU" | "External";
 export type User = {
   id: string;
@@ -19,6 +19,7 @@ export type Step = {
   name: string;
   description?: string;
   role: string;
+  roleType?: "NMU" | "External";
   offset: number;
   phase: string;
   prerequisite?: string;
@@ -51,6 +52,7 @@ export type Task = {
   name: string;
   description?: string;
   role: string;
+  roleType?: "NMU" | "External";
   owner: string;
   due: string;
   status: Status;
@@ -104,7 +106,7 @@ export const users: User[] = [
     initials: "AM",
     email: "alex.morgan@example.org",
     role: "Program Manager",
-    access: "Administrator",
+    access: "Admin",
     organizationType: "NMU",
     organizationName: "NMU",
     projectAccess: "all",
@@ -116,7 +118,7 @@ export const users: User[] = [
     initials: "JC",
     email: "jamie.chen@example.org",
     role: "Program Assistant",
-    access: "Task Collaborator",
+    access: "Staff",
     organizationType: "NMU",
     organizationName: "NMU",
     projectAccess: "all",
@@ -128,7 +130,7 @@ export const users: User[] = [
     initials: "SR",
     email: "sam.rivera@example.org",
     role: "Marketing Director",
-    access: "Task Collaborator",
+    access: "Staff",
     organizationType: "NMU",
     organizationName: "NMU",
     projectAccess: "all",
@@ -140,7 +142,7 @@ export const users: User[] = [
     initials: "RE",
     email: "robin.ellis@example.org",
     role: "Operations Director",
-    access: "Task Collaborator",
+    access: "Staff",
     organizationType: "NMU",
     organizationName: "NMU",
     projectAccess: "all",
@@ -152,7 +154,7 @@ export const users: User[] = [
     initials: "TB",
     email: "taylor.brooks@example.org",
     role: "Program Assistant",
-    access: "Task Collaborator",
+    access: "Staff",
     organizationType: "NMU",
     organizationName: "NMU",
     projectAccess: "all",
@@ -164,7 +166,7 @@ export const users: User[] = [
     initials: "CP",
     email: "casey.park@example.org",
     role: "Grant Writer",
-    access: "Task Collaborator",
+    access: "Staff",
     organizationType: "NMU",
     organizationName: "NMU",
     projectAccess: "all",
@@ -176,7 +178,7 @@ export const users: User[] = [
     initials: "JL",
     email: "jordan.lee@example.org",
     role: "Community Partner",
-    access: "Task Collaborator",
+    access: "External Partner",
     organizationType: "External",
     organizationName: "Seattle Aquatics Coalition",
     projectAccess: ["p1"],
@@ -328,13 +330,18 @@ export function progress(tasks: Task[]) {
 export function overdue(t: Task, date = today()) {
   return t.status !== "Done" && Boolean(t.due) && t.due < date;
 }
+export function taskUrgency(task: Task, date = today()) {
+  return task.status === "Done" ? 2 : overdue(task, date) ? 0 : 1;
+}
 export function generateTasks(
   p: Program,
   profile: Profile,
   availableUsers: User[] = users,
 ): Task[] {
   return profile.steps.map((s) => {
-    const matches = availableUsers.filter((u) => u.active && u.role === s.role);
+    const matches = s.roleType === "External"
+      ? []
+      : availableUsers.filter((u) => u.active && u.organizationType === "NMU" && u.role === s.role);
     return {
       id: `${p.id}-${s.id}`,
       programId: p.id,
@@ -342,6 +349,7 @@ export function generateTasks(
       name: s.name,
       description: s.description ?? taskDescriptions[s.id],
       role: s.role,
+      roleType: s.roleType,
       owner: matches.length === 1 ? matches[0].id : "",
       due: addDays(p.start, s.offset),
       status: "Not started",
@@ -455,11 +463,35 @@ export function validProgramStart(start: string) {
   const d = new Date(start + "T12:00:00Z");
   return !Number.isNaN(d.valueOf()) && d.toISOString().slice(0, 10) === start;
 }
+export const programColors = [
+  { name: "Light blue", value: "#dfedf6", accent: "#346b8d" },
+  { name: "Lavender", value: "#e7e7f6", accent: "#625d91" },
+  { name: "Light green", value: "#dceee5", accent: "#32765d" },
+  { name: "Sand", value: "#f5e6d4", accent: "#9b6331" },
+  { name: "Rose", value: "#f7e5eb", accent: "#a24f72" },
+  { name: "Peach", value: "#f9e6dc", accent: "#a9643f" },
+  { name: "Mint", value: "#def2ec", accent: "#2e796c" },
+  { name: "Periwinkle", value: "#e3eafa", accent: "#4d66a4" },
+  { name: "Lemon", value: "#f4eed4", accent: "#8b7434" },
+  { name: "Lilac", value: "#efe3f2", accent: "#865895" },
+  { name: "Seafoam", value: "#e2f0f1", accent: "#3e7d85" },
+  { name: "Coral", value: "#f7e7df", accent: "#a25c54" },
+] as const;
+
+function defaultProgramColor(programId: string) {
+  let hash = 0;
+  for (const character of programId)
+    hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
+  return programColors[hash % programColors.length];
+}
+
 export function programColor(program: Program) {
-  return (
-    program.color ||
-    (program.type === "Swim Safely Series" ? "#dfedf6" : "#e7e7f6")
-  );
+  return program.color || defaultProgramColor(program.id).value;
+}
+
+export function programAccent(program: Program) {
+  return programColors.find((color) => color.value === programColor(program))?.accent
+    || defaultProgramColor(program.id).accent;
 }
 
 export function createCustomTask(

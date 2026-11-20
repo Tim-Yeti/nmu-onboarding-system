@@ -5,25 +5,37 @@ import { DeleteConfirmation } from "./program-controls";
 import { Plus, X } from "lucide-react";
 import {
   taskDescriptions,
-  users,
+  nmuRoles,
   type Profile,
   type ProgramType,
   type Step,
+  type User,
 } from "@/lib/model";
 import { duplicateTemplate, removeTemplateStep } from "@/lib/member2";
 
 export default function Templates({
   templates,
+  users,
+  customRoles,
   onSave,
   onDelete,
 }: {
   templates: Profile[];
+  users: User[];
+  customRoles: string[];
   onSave: (template: Profile) => void;
   onDelete: (id: string) => void;
 }) {
   const [draft, setDraft] = useState<Profile | null>(null);
   const [deleting, setDeleting] = useState<Profile | null>(null);
   const [expanded, setExpanded] = useState<string[]>([]);
+  const [newExternalRoles, setNewExternalRoles] = useState<Record<string,string>>({});
+  const externalRoleOptions = [...new Set([
+    ...customRoles,
+    ...users.filter(user=>user.organizationType==="External").map(user=>user.role),
+    ...templates.flatMap(template=>template.steps.filter(step=>step.roleType==="External").map(step=>step.role)),
+    ...(draft?.steps.filter(step=>step.roleType==="External").map(step=>step.role) ?? []),
+  ].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   const [error, setError] = useState("");
   function open(template: Profile) {
     setError("");
@@ -231,18 +243,22 @@ export default function Templates({
                         <label>
                           Assigned role
                           <select
-                            value={step.role}
-                            onChange={(e) =>
-                              updateStep(step.id, { role: e.target.value })
-                            }
+                            value={newExternalRoles[step.id] !== undefined ? "__new_external" : step.role}
+                            onChange={(e) => e.target.value === "__new_external"
+                              ? setNewExternalRoles(current=>({...current,[step.id]:""}))
+                              : updateStep(step.id, { role: e.target.value, roleType: externalRoleOptions.includes(e.target.value) ? "External" : "NMU" })}
                           >
                             <option value="">Unassigned</option>
-                            {[...new Set(users.map((user) => user.role))].map(
-                              (role) => (
-                                <option key={role}>{role}</option>
-                              ),
-                            )}
+                            <optgroup label="NMU staff roles">
+                              {nmuRoles.map((role) => <option key={role} value={role}>{role}</option>)}
+                            </optgroup>
+                            <optgroup label="External role placeholders">
+                              {externalRoleOptions.map(role=><option key={role} value={role}>{role}</option>)}
+                            </optgroup>
+                            {step.role && !nmuRoles.includes(step.role as typeof nmuRoles[number]) && !externalRoleOptions.includes(step.role) && <option value={step.role}>{step.role} (existing role)</option>}
+                            <option value="__new_external">Add external role…</option>
                           </select>
+                          {newExternalRoles[step.id] !== undefined && <input aria-label="New external role" placeholder="e.g. Photographer" maxLength={100} value={newExternalRoles[step.id]} onChange={(e)=>setNewExternalRoles(current=>({...current,[step.id]:e.target.value}))} onBlur={()=>{const role=newExternalRoles[step.id]?.trim();if(role){updateStep(step.id,{role,roleType:"External"});setNewExternalRoles(current=>{const next={...current};delete next[step.id];return next})}}} />}
                         </label>
                         <label>
                           Day offset

@@ -1,5 +1,5 @@
 import { matchesLocation, type LocationFilters } from "./program-management.ts";
-import { addDays, today, overdue, type Program, type Task } from "./model.ts";
+import { addDays, today, overdue, taskUrgency, programColor, programAccent, type Program, type Task } from "./model.ts";
 
 export function isDate(value: string | undefined | null): value is string {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -151,24 +151,11 @@ export type CalendarEntry = {
   background: string;
   accent: string;
 };
-const calendarPalette = [
-  { background: "#e6f3f8", accent: "#247b9a" },
-  { background: "#eeeafb", accent: "#6555a5" },
-  { background: "#e5f3ec", accent: "#367d5c" },
-  { background: "#faeedf", accent: "#a96325" },
-  { background: "#f8e8ee", accent: "#a84e70" },
-  { background: "#e8eef9", accent: "#456ba8" },
-];
-function paletteFor(id: string) {
-  let hash = 0;
-  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return calendarPalette[hash % calendarPalette.length];
-}
 function programCalendarColor(program: Program | undefined) {
-  const fallback = paletteFor(program?.id || "unknown");
+  if (!program) return { background: "#e6f3f8", accent: "#247b9a" };
   return {
-    background: program?.color || fallback.background,
-    accent: fallback.accent,
+    background: programColor(program),
+    accent: programAccent(program),
   };
 }
 export function taskEntries(
