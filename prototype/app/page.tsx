@@ -21,7 +21,6 @@ export default async function Page({
         </figure>
         <section className="login-card" aria-labelledby="login-title">
           <img className="login-logo" src="/brand/nmu-logo.png" alt="No More Under" width={168} />
-          <div className="eyebrow">PROGRAM WORKSPACE</div>
           <h1 id="login-title">Welcome to your program workspace</h1>
           <p>Plan swim programs, coordinate your team, and track what’s next.</p>
           {error && (

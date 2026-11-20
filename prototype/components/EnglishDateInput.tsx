@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { today } from "@/lib/model";
 import { dateLabel, isDate, monthCells, monthShift } from "@/lib/task-filters";
 import { formatEnglishDate, parseEnglishDate } from "@/lib/english-date";
@@ -147,7 +147,7 @@ export default function EnglishDateInput({
               disabled={month === "0001-01"}
               onClick={() => setMonth(monthShift(month, -1))}
             >
-              ←
+              <ChevronLeft size={18} aria-hidden="true" />
             </button>
             <strong aria-live="polite">
               {new Date(month + "-01T12:00:00Z").toLocaleDateString("en-US", {
@@ -163,7 +163,7 @@ export default function EnglishDateInput({
               disabled={month === "9999-12"}
               onClick={() => setMonth(monthShift(month, 1))}
             >
-              →
+              <ChevronRight size={18} aria-hidden="true" />
             </button>
           </div>
           <div className="member2-date-days">

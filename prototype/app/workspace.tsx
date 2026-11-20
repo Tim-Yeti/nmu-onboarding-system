@@ -40,6 +40,11 @@ import {
   Users,
   UserRoundCog,
   AlertCircle,
+  ClipboardList,
+  Bell,
+  CircleCheck,
+  Circle,
+  Timer,
 } from "lucide-react";
 import {
   users,
@@ -84,11 +89,12 @@ import {
 } from "@/lib/history";
 const KEY = "nmu-feedback-v2";
 function Badge({ task }: { task: Task }) {
+  const StatusIcon = task.status === "Done" ? CircleCheck : overdue(task) ? AlertCircle : task.status === "In progress" ? Timer : Circle;
   return (
     <span
       className={`badge ${task.status === "Done" ? "done" : overdue(task) ? "late" : task.status === "In progress" ? "doing" : "waiting"}`}
     >
-      <span />
+      <StatusIcon size={13} aria-hidden="true" />
       {task.status === "Done"
         ? "Done"
         : overdue(task)
@@ -452,9 +458,17 @@ export default function Home({
     setQuery("");
     setFilter("All tasks");
   }
+  const PageIcon = currentProgram ? ClipboardList : page === "Dashboard" ? Waves : page === "Templates" ? FileStack : page === PERMISSIONS_PAGE ? UserRoundCog : page === "Archive History" ? Archive : page === "My Tasks" ? CheckSquare : page === "Team Tasks" || page === "Needs attention" ? ClipboardList : FolderOpen;
+  // Reuse the existing queue predicate for counts and the visible rows.
+  function queueTasks(view: string) {
+    return unfinished.filter((task) => view === "Unassigned" ? !task.owner : task.due && (view === "Overdue" ? task.due < today() : task.due >= today() && task.due <= addDays(today(), 7)));
+  }
   function taskTable(list: Task[]) {
     return (
       <div
+        tabIndex={0}
+        role="region"
+        aria-label="Tasks table"
         className={
           page === "Dashboard"
             ? "table-scroll"
@@ -528,16 +542,16 @@ export default function Home({
         </table>
         {!list.length && (
           <div className="empty">
-            <CheckSquare />
-            <h3>No tasks here</h3>
-            <p>{user.access === "External Partner" ? "No tasks are assigned to you in your selected projects yet." : "Try another filter, or create a program to get started."}</p>
+            <CheckSquare aria-hidden="true" />
+            <h3>{page === "Dashboard" ? `No ${queue.toLowerCase()} tasks in this view` : "No tasks here"}</h3>
+            <p>{user.access === "External Partner" ? "No tasks are assigned to you in your selected projects yet." : page === "Dashboard" ? "Try another queue or adjust your program and location filters." : "Try another filter, or create a program to get started."}</p>
           </div>
         )}
       </div>
     );
   }
   return (
-    <div className="shell">
+    <div className="shell ui-minimal">
       <aside className="sidebar">
         <a
           className="brand"
@@ -712,7 +726,8 @@ export default function Home({
           <div className={currentProgram ? "page-heading project-heading" : page === "Dashboard" ? "page-heading dashboard-heading" : "page-heading"}>
             <div>
               <h1>
-                {currentProgram
+                <span className="page-heading-icon"><PageIcon size={24} aria-hidden="true" /></span>
+                <span className="page-title-text">{currentProgram
                   ? currentProgram.name
                   : page === "Dashboard"
                     ? "Dashboard"
@@ -728,7 +743,7 @@ export default function Home({
                           ? "Needs attention"
                           : page === "Templates"
                             ? "Templates"
-                            : user.access === "External Partner" ? "My programs" : "All projects"}
+                            : user.access === "External Partner" ? "My programs" : "All projects"}</span>
               </h1>
               <p>
                 {currentProgram
@@ -742,6 +757,7 @@ export default function Home({
                     : null}
               </p>
             </div>
+            {page === "Dashboard" && <svg className="dashboard-waterline" viewBox="0 0 240 48" fill="none" aria-hidden="true"><path d="M1 18C31 2 49 34 79 18S127 2 157 18 205 34 239 18M1 35C31 19 49 51 79 35S127 19 157 35 205 51 239 35" stroke="currentColor" strokeWidth="1.5" /></svg>}
             {page === "Dashboard" && !currentProgram && nextProgram && (
               <button className="dashboard-next" onClick={() => openProgram(nextProgram.id)}>
                 <CalendarDays size={20} aria-hidden="true" />
@@ -831,7 +847,8 @@ export default function Home({
                   />
                 </details>
               </div>
-              <section className="stats dashboard-metrics">
+              <div className="overview-heading"><h2><Layers size={18} aria-hidden="true" />At a glance</h2></div>
+              <section className="stats dashboard-metrics" aria-label="Program and task overview">
                 {[
                   {
                     label: "Needs attention",
@@ -889,10 +906,11 @@ export default function Home({
                   >
                     <div>
                       <span>{s.label}</span>
-                      <s.icon size={19} className={"stat-icon icon-" + i} />
+                      <s.icon size={20} className={"stat-icon icon-" + i} aria-hidden="true" />
                     </div>
                     <strong>{s.value}</strong>
-                    <small>{s.sub} →</small>
+                    <small>{s.sub}</small>
+                    <span className="stat-action">{s.filter === "Active programs" ? "View programs" : s.filter === "Done" ? "View completed" : "Review tasks"}<ArrowRight size={14} aria-hidden="true" /></span>
                   </button>
                 ))}
               </section>
@@ -900,7 +918,8 @@ export default function Home({
                 <section className="panel">
                   <div className="panel-heading">
                     <div>
-                      <h2>Task queue</h2>
+                      <h2><ClipboardList size={19} aria-hidden="true" />Task queue</h2>
+                      <p className="section-help">Showing {Math.min(5, queueTasks(queue).length)} of {queueTasks(queue).length} {queue.toLowerCase()} tasks</p>
                     </div>
                     <button
                       className="text-button"
@@ -912,14 +931,12 @@ export default function Home({
                   <div className="queue-filters" role="group" aria-label="Task queue filters">
                     {(admin ? ["Upcoming", "Overdue", "Unassigned"] : ["Upcoming", "Overdue"]).map((option) => (
                       <button key={option} aria-pressed={queue === option} onClick={() => setQueue(option)}>
-                        {option}
+                        {option}<span className="queue-count">{queueTasks(option).length}</span>
                       </button>
                     ))}
                   </div>
                   {taskTable(
-                    unfinished.filter((task) => queue === "Unassigned"
-                      ? !task.owner
-                      : task.due && (queue === "Overdue" ? task.due < today() : task.due >= today() && task.due <= addDays(today(), 7)))
+                    queueTasks(queue)
                       .sort((a, b) => a.due.localeCompare(b.due))
                       .slice(0, 5),
                   )}
@@ -928,14 +945,14 @@ export default function Home({
                   <div className="panel-heading">
                     <div>
                       <h2>
-                        Reminders{" "}
+                        <Bell size={19} aria-hidden="true" />Reminders{" "}
                         <span className="count">
                           {myReminders.filter((r) => !r.done).length}
                         </span>
                       </h2>
 
                     </div>
-                    <Clock size={18} />
+
                   </div>
                   <div className="reminder-content">
                     <form className="reminder-form" onSubmit={saveReminder}>
@@ -949,15 +966,7 @@ export default function Home({
                           placeholder="e.g. Follow up with the pool partner"
                         />
                       </label>
-                      <label>
-                        On
-                        <input
-                          required
-                          type="date"
-                          value={reminderDate}
-                          onChange={(e) => setReminderDate(e.target.value)}
-                        />
-                      </label>
+                      <EnglishDateInput label="On" value={reminderDate} onChange={setReminderDate} required />
                       <button className="primary">Add reminder</button>
                     </form>
                     <div className="reminder-list">
@@ -991,7 +1000,7 @@ export default function Home({
                         ))
                       ) : (
                         <p className="muted">
-                          No reminders yet.
+                          No reminders yet. Add a personal follow-up above. This demo does not send notifications.
                         </p>
                       )}
                     </div>
@@ -999,7 +1008,7 @@ export default function Home({
                 </section>
               </div>
                 <details className="panel activity activity-disclosure">
-                  <summary>Recent activity</summary>
+                  <summary><Clock size={17} aria-hidden="true" />Recent activity</summary>
                   {store.activity
                     .filter((a) => admin || a.text.startsWith(user.name + " "))
                     .slice(0, 5)
@@ -1024,7 +1033,7 @@ export default function Home({
                 <div className="section-heading">
                   <div>
                     <h2>
-                      Programs in motion{" "}
+                      <Waves size={20} aria-hidden="true" />Programs in motion{" "}
                       <span className="count">
                         {
                           locatedPrograms.filter(
@@ -1096,7 +1105,7 @@ export default function Home({
                               {dateLabel(p.start)}
                             </p>
                             <div className="progress-label">
-                              <span>Task progress</span>
+                              <span><CircleCheck size={14} aria-hidden="true" />Task progress</span>
                               <strong>{pct}%</strong>
                             </div>
                             <div className="progress-track">
@@ -1166,13 +1175,7 @@ export default function Home({
                   </label>
                 )}
               </div>
-              {!visiblePrograms.length && (
-                <div className="empty">
-                  <h3>No matching programs</h3>
-                  <p>Try clearing location filters or changing your search.</p>
-                </div>
-              )}
-              <div className="table-scroll">
+              <div className="table-scroll" tabIndex={0} role="region" aria-label="Projects table">
                 <table>
                   <thead>
                     <tr>
@@ -1237,7 +1240,7 @@ export default function Home({
                                   <strong>{metrics.onTimeRate === null ? "—" : `${metrics.onTimeRate}%`}</strong>
                                   <small>{metrics.onTime} / {metrics.known} verified · {metrics.unknown} unavailable</small>
                                 </td>
-                                <td>{p.archivedAt ? new Date(p.archivedAt).toLocaleDateString() : "—"}</td>
+                                <td>{p.archivedAt ? new Date(p.archivedAt).toLocaleDateString("en-US") : "—"}</td>
                               </>
                             ) : (
                               <>
@@ -1266,7 +1269,7 @@ export default function Home({
                 {!visiblePrograms.length && (
                   <div className="empty">
                     <Layers />
-                    <h3>No projects here</h3>
+                    <h3>{page === "Archive History" ? "No matching archived projects" : "No matching projects"}</h3>
                     <p>
                       {page === "Archive History"
                         ? "Archived projects will appear here."
@@ -2025,7 +2028,7 @@ function TaskDialog({
         <div className="modal-header">
           <div>
             <div className="eyebrow">{program.name}</div>
-            <h2 id="task-title">{task.name}</h2>
+            <h2 id="task-title"><ClipboardList size={21} aria-hidden="true" />{task.name}</h2>
           </div>
           <button
             autoFocus

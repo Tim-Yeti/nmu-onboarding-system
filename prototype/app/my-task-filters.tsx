@@ -210,7 +210,7 @@ export default function MyTaskFilters({
         </p>
       </div>
       {view === "List" ? (
-        renderList(visibleTasks)
+        <section className="panel task-list-panel" aria-label="My Tasks list">{renderList(visibleTasks)}</section>
       ) : (
         <MonthCalendar
           entries={taskEntries(visibleTasks, programs)}
