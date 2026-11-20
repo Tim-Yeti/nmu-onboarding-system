@@ -589,8 +589,8 @@ export default function Home({
             ) : (
               <button
                 key={n.name}
-                className={page === n.name ? "nav-item active" : "nav-item"}
-                aria-current={page === n.name ? "page" : undefined}
+                className={(page === n.name || (page === "Team Tasks" && n.name === "All Projects")) ? "nav-item active" : "nav-item"}
+                aria-current={(page === n.name || (page === "Team Tasks" && n.name === "All Projects")) ? "page" : undefined}
                 onClick={() => navigate(n.name)}
               >
                 <n.icon size={19} />
