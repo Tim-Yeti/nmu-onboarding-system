@@ -48,7 +48,7 @@ export default function Templates({
     );
   }
   return (
-    <section className="panel">
+    <section className="panel member2-templates">
       <div className="toolbar">
         <button
           className="primary"
@@ -93,12 +93,6 @@ export default function Templates({
                   >
                     Duplicate
                   </button>
-                  <button
-                    className="danger"
-                    onClick={() => setDeleting(template)}
-                  >
-                    Delete template
-                  </button>
                 </td>
               </tr>
             ))}
@@ -111,22 +105,10 @@ export default function Templates({
           <p>Create a template to generate tasks for a new program.</p>
         </div>
       )}
-      {deleting && (
-        <DeleteConfirmation
-          title={`Delete template “${deleting.name}”?`}
-          description="This removes the template from program creation. Existing programs keep their tasks."
-          action="Delete template"
-          onCancel={() => setDeleting(null)}
-          onConfirm={() => {
-            onDelete(deleting.id);
-            setDeleting(null);
-          }}
-        />
-      )}
       {draft && (
         <div className="overlay">
           <section
-            className="modal wide"
+            className="modal wide member2-dialog"
             role="dialog"
             aria-modal="true"
             aria-labelledby="template-title"
@@ -368,6 +350,17 @@ export default function Templates({
                   <Plus size={16} /> Add template task
                 </button>
                 {error && <p role="alert">{error}</p>}
+                {templates.some((template) => template.id === draft.id) && (
+                  <div className="member2-delete-section">
+                    <button
+                      type="button"
+                      className="danger member2-template-delete"
+                      onClick={() => setDeleting(draft)}
+                    >
+                      Delete template
+                    </button>
+                  </div>
+                )}
               </div>
               <div className="modal-footer">
                 <button
@@ -384,6 +377,19 @@ export default function Templates({
             </form>
           </section>
         </div>
+      )}
+      {deleting && (
+        <DeleteConfirmation
+          title={`Delete template “${deleting.name}”?`}
+          description="This removes the template from program creation. Existing programs keep their tasks."
+          action="Delete template"
+          onCancel={() => setDeleting(null)}
+          onConfirm={() => {
+            onDelete(deleting.id);
+            setDraft(null);
+            setDeleting(null);
+          }}
+        />
       )}
     </section>
   );

@@ -48,7 +48,7 @@ export const emptyFilters: TaskFilters = {
   to: "",
   query: "",
   status: "All tasks",
-  sort: "deadline",
+  sort: "urgency",
 };
 export function rangeError(f: Pick<TaskFilters, "from" | "to">) {
   return f.from && f.to && f.to < f.from
@@ -64,61 +64,85 @@ export function filterTasks(
 ) {
   if (rangeError(f)) return [];
   const byId = new Map(programs.map((p) => [p.id, p]));
-  return tasks
-    .filter((t) => {
-      if (owner !== undefined && t.owner !== owner) return false;
-      const p = byId.get(t.programId);
-      if (
-        (p
-          ? !matchesLocation(p, f.location)
-          : Object.values(f.location).some((value) => value !== undefined)) ||
-        (f.program !== "all" && t.programId !== f.program)
-      )
-        return false;
-      if (
-        (f.from || f.to) &&
-        (!isDate(t.due) || (f.from && t.due < f.from) || (f.to && t.due > f.to))
-      )
-        return false;
-      if (
-        !`${t.name} ${p?.name || ""} ${t.role}`
-          .toLowerCase()
-          .includes(f.query.trim().toLowerCase())
-      )
-        return false;
+  const filtered = tasks.filter((t) => {
+    if (owner !== undefined && t.owner !== owner) return false;
+    const p = byId.get(t.programId);
+    if (
+      (p
+        ? !matchesLocation(p, f.location)
+        : Object.values(f.location).some((value) => value !== undefined)) ||
+      (f.program !== "all" && t.programId !== f.program)
+    )
+      return false;
+    if (
+      (f.from || f.to) &&
+      (!isDate(t.due) || (f.from && t.due < f.from) || (f.to && t.due > f.to))
+    )
+      return false;
+    if (
+      !`${t.name} ${p?.name || ""} ${t.role}`
+        .toLowerCase()
+        .includes(f.query.trim().toLowerCase())
+    )
+      return false;
+    return (
+      f.status === "All tasks" ||
+      t.status === f.status ||
+      (f.status === "Overdue" && overdue(t, date)) ||
+      (f.status === "Unassigned" && !t.owner) ||
+      (f.status === "Needs attention" &&
+        t.status !== "Done" &&
+        (overdue(t, date) || !t.owner)) ||
+      (f.status === "Due this week" &&
+        t.status !== "Done" &&
+        isDate(t.due) &&
+        t.due >= date &&
+        t.due <= addDays(date, 7))
+    );
+  });
+  return sortTasks(filtered, programs, f.sort);
+}
+
+export function sortTasks(
+  tasks: Task[],
+  programs: Program[],
+  sort = "urgency",
+) {
+  const byId = new Map(programs.map((program) => [program.id, program]));
+  const statusOrder = { "In progress": 0, "Not started": 1, Done: 2 };
+  return [...tasks].sort((a, b) => {
+    const deadline = (isDate(a.due) ? a.due : "9999-12-31").localeCompare(
+      isDate(b.due) ? b.due : "9999-12-31",
+    );
+    if (sort === "urgency") {
       return (
-        f.status === "All tasks" ||
-        t.status === f.status ||
-        (f.status === "Overdue" && overdue(t, date)) ||
-        (f.status === "Unassigned" && !t.owner) ||
-        (f.status === "Needs attention" &&
-          t.status !== "Done" &&
-          (overdue(t, date) || !t.owner)) ||
-        (f.status === "Due this week" &&
-          t.status !== "Done" &&
-          isDate(t.due) &&
-          t.due >= date &&
-          t.due <= addDays(date, 7))
-      );
-    })
-    .sort((a, b) => {
-      const p = byId.get(a.programId),
-        q = byId.get(b.programId);
-      const location =
-        f.sort === "state"
-          ? (p?.state || "\uffff").localeCompare(q?.state || "\uffff") ||
-            (p?.city || "\uffff").localeCompare(q?.city || "\uffff")
-          : f.sort === "city"
-            ? (p?.city || "\uffff").localeCompare(q?.city || "\uffff") ||
-              (p?.state || "\uffff").localeCompare(q?.state || "\uffff")
-            : 0;
-      return (
-        location ||
-        (a.due || "9999-12-31").localeCompare(b.due || "9999-12-31") ||
+        Number(a.status === "Done") - Number(b.status === "Done") ||
+        deadline ||
+        statusOrder[a.status] - statusOrder[b.status] ||
         a.id.localeCompare(b.id)
       );
-    });
+    }
+    if (sort === "status") {
+      return (
+        statusOrder[a.status] - statusOrder[b.status] ||
+        deadline ||
+        a.id.localeCompare(b.id)
+      );
+    }
+    const p = byId.get(a.programId),
+      q = byId.get(b.programId);
+    const location =
+      sort === "state"
+        ? (p?.state || "\uffff").localeCompare(q?.state || "\uffff") ||
+          (p?.city || "\uffff").localeCompare(q?.city || "\uffff")
+        : sort === "city"
+          ? (p?.city || "\uffff").localeCompare(q?.city || "\uffff") ||
+            (p?.state || "\uffff").localeCompare(q?.state || "\uffff")
+          : 0;
+    return location || deadline || a.id.localeCompare(b.id);
+  });
 }
+
 export type CalendarEntry = {
   id: string;
   date: string;

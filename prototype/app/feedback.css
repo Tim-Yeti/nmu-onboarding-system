@@ -67,3 +67,63 @@
 .calendar-entry small { font-size: 10px; margin-top: 5px; }
 .calendar-entry:focus-visible { outline: 3px solid #303781; }
 .calendar .undated { padding-top: 16px; }
+
+/* Member 2 reading sizes follow the existing typeface and colors. */
+.member2-dialog { font-size: 14px; line-height: 1.5; }
+.member2-dialog .form-body label, .member2-dialog .review-table input,
+.member2-dialog .review-table select, .member2-dialog .form-body input,
+.member2-dialog .form-body textarea, .member2-dialog .form-body select { font-size: 14px; }
+.member2-dialog .form-body small, .member2-dialog .modal-header p,
+.member2-dialog .muted, .member2-dialog .task-facts, .member2-dialog .review-intro,
+.member2-dialog .dependencies, .member2-dialog .task-description { font-size: 13px; line-height: 1.6; }
+.member2-dialog .primary, .member2-dialog .secondary, .member2-dialog .danger,
+.member2-templates .primary, .member2-templates .secondary, .member2-tasks .toolbar,
+.member2-tasks .toolbar input, .member2-tasks .toolbar select { font-size: 14px; }
+.member2-dialog .form-body small { display: block; font-size: 12px; }
+.member2-dialog input, .member2-dialog textarea, .member2-dialog select { min-width: 0; }
+.member2-dialog .template-step summary { font-size: 15px; }
+.member2-dialog .task-description h3, .member2-dialog .dependencies h3,
+.member2-dialog .task-attachments h3 { font-size: 15px; }
+.member2-templates th, .member2-task-list th { font-size: 13px; }
+.member2-templates td, .member2-task-list td, .member2-task-list .task-title { font-size: 14px; }
+.member2-templates td small, .member2-task-list td small, .member2-task-list .badge { font-size: 12px; }
+.member2-task-list .person .avatar { font-size: 10px; }
+.member2-tasks .toolbar { flex-wrap: wrap; }
+.my-task-filters, .my-task-filters .secondary, .my-task-filters .search input { font-size: 14px; }
+.my-task-filters .filter-panel label, .my-task-filters .filter-panel input,
+.my-task-filters .filter-panel select, .my-task-filters .filter-summary,
+.my-task-filters .filter-error { font-size: 13px; }
+.my-task-filters + .calendar .calendar-entry strong { font-size: 13px; }
+.my-task-filters + .calendar .calendar-entry small,
+.my-task-filters + .calendar .calendar-count { font-size: 12px; }
+.member2-delete-section { padding: 16px 28px; border-top: 1px solid var(--line); }
+.member2-dialog .form-body .member2-delete-section { padding: 16px 0 0; }
+.member2-delete-button { display: inline-block; padding: 6px 0; font-size: 13px; background: transparent; border: 0; color: #8f554b; text-align: left; cursor: pointer; }
+.member2-delete-button:hover { text-decoration: underline; }
+@media(max-width:760px) {
+  .member2-dialog .modal-header, .member2-dialog .form-body, .member2-dialog .modal-footer,
+  .member2-delete-section { padding-left: 18px; padding-right: 18px; }
+  .member2-dialog .form-row { grid-template-columns: minmax(0,1fr); }
+  .member2-dialog .template-step-fields { grid-template-columns: minmax(0,1fr); }
+  .member2-dialog .modal-footer { gap: 10px; }
+}
+.member2-project-details, .member2-project-details .primary,
+.member2-project-details .secondary { font-size: 14px; }
+.member2-task-list .instructor-cell { white-space: normal; max-width: 220px; }
+
+.member2-dialog .member2-template-delete { padding: 8px 12px; font-size: 13px; }
+.member2-date-field { display: grid; align-content: start; gap: 5px; min-width: 0; }
+.member2-date-control { display: flex; align-items: stretch; gap: 6px; }
+.member2-date-control input { width: 100%; min-width: 0; }
+.member2-date-control > button.secondary { flex: 0 0 auto; padding: 9px; }
+.member2-date-field .filter-error { margin: 0; }
+.filter-panel .member2-date-field.date-picker-open { grid-column: 1 / -1; }
+.member2-date-picker { display: grid; gap: 10px; width: 300px; max-width: 100%; padding: 12px; background: #fff; border: 1px solid #d8e0e3; border-radius: 8px; }
+.member2-date-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 14px; }
+.member2-date-heading > button.secondary { padding: 5px 9px; }
+.member2-date-days { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 3px; text-align: center; }
+.member2-date-days > span { font-size: 12px; color: #62757a; }
+.member2-date-days > button { border: 1px solid transparent; border-radius: 4px; background: #f7f9fa; padding: 6px 0; font-size: 13px; min-height: 30px; color: var(--ink); }
+.member2-date-days > button.outside { color: #788888; }
+.member2-date-days > button[aria-pressed=true] { background: #303781; color: white; }
+.member2-date-days > button:disabled { opacity: .4; }
