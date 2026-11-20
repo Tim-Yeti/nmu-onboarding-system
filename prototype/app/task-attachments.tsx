@@ -1,5 +1,7 @@
 "use client";
 
+import { Paperclip, Upload, Download, ExternalLink } from "lucide-react";
+
 import { demoAttachments } from "@/lib/demo-attachments";
 import { useEffect, useId, useRef, useState } from "react";
 import {
@@ -98,7 +100,7 @@ export default function TaskAttachments({
 
   return (
     <section className="task-attachments">
-      <h3>File attachments</h3>
+      <h3><Paperclip size={17} aria-hidden="true" />File attachments</h3>
       {demo && <p className="muted">Demo files are saved in this browser.</p>}
       {!signedIn && !demo && (
         <p className="muted">
@@ -128,7 +130,7 @@ export default function TaskAttachments({
                         target="_blank"
                         rel="noreferrer"
                       >
-                        Open
+                        <ExternalLink size={14} aria-hidden="true" />Open
                       </a>
                     )}
                     <a
@@ -138,7 +140,7 @@ export default function TaskAttachments({
                       }
                       download={file.localUrl ? file.name : undefined}
                     >
-                      Download
+                      <Download size={14} aria-hidden="true" />Download
                     </a>
                     <button
                       type="button"
@@ -250,7 +252,7 @@ export default function TaskAttachments({
                   });
                 }}
               >
-                Upload file
+                <Upload size={15} aria-hidden="true" />Upload file
               </button>
               <small>
                 PDF, Word, Excel, PNG, JPEG, GIF, or WebP. Up to 4 MiB per file.

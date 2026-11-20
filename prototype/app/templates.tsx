@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { DeleteConfirmation } from "./program-controls";
-import { Plus, X } from "lucide-react";
+import { Plus, X, FileStack } from "lucide-react";
 import {
   taskDescriptions,
   nmuRoles,
@@ -76,7 +76,7 @@ export default function Templates({
           <Plus size={16} /> New template
         </button>
       </div>
-      <div className="table-scroll">
+      <div className="table-scroll" tabIndex={0} role="region" aria-label="Templates table">
         <table>
           <thead>
             <tr>
@@ -126,7 +126,7 @@ export default function Templates({
             aria-labelledby="template-title"
           >
             <div className="modal-header">
-              <h2 id="template-title">Template editor</h2>
+              <h2 id="template-title"><FileStack size={22} aria-hidden="true" />Template editor</h2>
               <button
                 className="icon-button"
                 aria-label="Close template"

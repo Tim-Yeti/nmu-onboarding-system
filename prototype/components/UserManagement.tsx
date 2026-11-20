@@ -120,7 +120,7 @@ export default function UserManagement({
         <div className="people-result-count" role="status" aria-live="polite">
           {visible.length} of {list.length} users
         </div>
-        <div className="table-scroll">
+        <div className="table-scroll" tabIndex={0} role="region" aria-label="Users table">
           <table className="people-table">
             <thead>
               <tr>
@@ -276,7 +276,7 @@ function UserDialog({
         <div className="modal-header">
           <div>
             <div className="eyebrow">USER ACCESS</div>
-            <h2 id="user-dialog-title">
+            <h2 id="user-dialog-title"><Users size={21} aria-hidden="true" />
               {user ? `Edit ${user.name}` : "Add user"}
             </h2>
             <p>Role describes their work. Permission controls what they can do.</p>
