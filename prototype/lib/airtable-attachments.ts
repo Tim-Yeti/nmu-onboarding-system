@@ -15,6 +15,7 @@ export type AttachmentConfig = {
   attachments: string;
   fileField: string;
   token: string;
+  excludeDeleted?: boolean;
 };
 
 export function attachmentConfig(
@@ -24,7 +25,7 @@ export function attachmentConfig(
   const tasks = env.AIRTABLE_TASKS_TABLE_ID?.trim() ?? "";
   const attachments = env.AIRTABLE_ATTACHMENTS_TABLE_ID?.trim() ?? "";
   const fileField = env.AIRTABLE_ATTACHMENT_FILE_FIELD_ID?.trim() ?? "";
-  const token = env.AIRTABLE_ATTACHMENTS_TOKEN?.trim() ?? "";
+  const token = (env.AIRTABLE_ATTACHMENTS_TOKEN || env.AIRTABLE_TOKEN)?.trim() ?? "";
   if (
     !/^app[A-Za-z0-9]+$/.test(base) ||
     !/^tbl[A-Za-z0-9]+$/.test(tasks) ||
@@ -34,7 +35,7 @@ export function attachmentConfig(
     !token
   )
     return null;
-  return { base, tasks, attachments, fileField, token };
+  return { base, tasks, attachments, fileField, token, excludeDeleted: Boolean(env.AIRTABLE_TOKEN) };
 }
 
 export function airtableAttachments(config: AttachmentConfig, request = fetch) {
@@ -80,7 +81,7 @@ export function airtableAttachments(config: AttachmentConfig, request = fetch) {
   return {
     async resolveTask(key: string) {
       const params = new URLSearchParams({
-        filterByFormula: `{Task ID}='${key}'`,
+        filterByFormula: config.excludeDeleted ? `AND({Task ID}='${key}',NOT({Workspace Deleted}))` : `{Task ID}='${key}'`,
         maxRecords: "2",
       });
       const { records } = await api<{ records: RecordData[] }>(

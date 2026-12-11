@@ -32,8 +32,10 @@ test('open-ended ranges, no deadline, invalid ranges, clear filters and option d
  assert.equal(changeState({...emptyFilters,state:'WA',city:'Seattle'},'',programs).city,'Seattle');
 });
 test('geographic sorting uses related projects, missing locations sort last',()=>{
- assert.deepEqual(ids(filterTasks(tasks,programs,{...emptyFilters,sort:'state'})),['2','1','4','3','5']);
- assert.deepEqual(ids(filterTasks(tasks,programs,{...emptyFilters,sort:'city'})),['2','1','4','3','5']);
+ // Keep all dated fixtures outside the urgency window so this tests location ordering.
+ const date = '2026-11-01';
+ assert.deepEqual(ids(filterTasks(tasks,programs,{...emptyFilters,sort:'state'},undefined,date)),['2','1','4','3','5']);
+ assert.deepEqual(ids(filterTasks(tasks,programs,{...emptyFilters,sort:'city'},undefined,date)),['2','1','4','3','5']);
 });
 test('calendar conversions preserve exact filtered IDs, collisions and undated entries',()=>{
  const filtered=filterTasks(tasks,programs,emptyFilters,'alex');

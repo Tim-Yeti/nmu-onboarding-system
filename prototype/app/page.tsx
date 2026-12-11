@@ -1,3 +1,4 @@
+import { connected } from "@/lib/airtable-workspace";
 import { loadAirtableRegions } from "@/lib/airtable-regions";
 import { auth, authConfigured, signIn, signOut } from "@/auth";
 import { AuthError } from "next-auth";
@@ -86,6 +87,7 @@ export default async function Page({
           </details>
         }
         signedIn
+        shared={connected()}
         key={session.user.email}
         storageKey={`nmu-account-v1:${session.user.email}`}
       />

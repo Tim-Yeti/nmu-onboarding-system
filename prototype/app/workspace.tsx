@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Templates from "./templates";
 import EnglishDateInput from "@/components/EnglishDateInput";
 import { sortTasks } from "@/lib/task-filters";
@@ -109,13 +109,20 @@ export default function Home({
   demo = false,
   seed,
   accountMenu,
+  shared = false,
 }: {
   storageKey?: string;
   signedIn?: boolean;
   demo?: boolean;
   seed?: Store;
   accountMenu?: React.ReactNode;
+  shared?: boolean;
 }) {
+  const confirmed = useRef<Store | null>(null);
+  const current = useRef<Store | null>(null);
+  const pending = useRef(false);
+  const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [store, setStore] = useState<Store | null>(null),
     [userId, setUserId] = useState("alex"),
     [page, setPage] = useState("Dashboard"),
@@ -137,30 +144,70 @@ export default function Home({
     [reminderDate, setReminderDate] = useState(today()),
     [taskFilters, setTaskFilters] = useState<TaskFilters>({ ...emptyFilters }),
     [detailView, setDetailView] = useState<"Tasks" | "History">("Tasks");
+  current.current = store;
   const availableUsers = store ? managedUsers(store) : users,
     user = availableUsers.find((u) => u.id === userId) || availableUsers[0],
     admin = user.access === "Admin";
   useEffect(() => {
-    try {
-      setStore(browserWorkspaceData(localStorage, storageKey, seed).load());
-    } catch {
-      setStore(seed ?? initialStore());
-      setStorageWarning(
-        "Saved demo data could not be loaded. The initial workspace is shown.",
-      );
+    if (!shared) {
+      try { setStore(browserWorkspaceData(localStorage, storageKey, seed).load()); }
+      catch { setStore(seed ?? initialStore()); setStorageWarning("Saved demo data could not be loaded."); }
+      return;
     }
-  }, []);
-  useEffect(() => {
-    if (store)
+    let disposed = false;
+    async function refresh() {
+      if (pending.current || (confirmed.current && JSON.stringify(current.current) !== JSON.stringify(confirmed.current))) return;
       try {
-        browserWorkspaceData(localStorage, storageKey).save(store);
-      } catch {
-        setToast("");
-        setStorageWarning(
-          "Save failed: browser storage is unavailable. Current changes will be lost on refresh.",
-        );
+        const response = await fetch('/api/workspace', { cache: 'no-store' });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        if (!disposed && !pending.current) {
+          confirmed.current = data.store;
+          setUserId(data.userId);
+          setStore(data.store);
+          setLoadError("");
+        }
+      } catch (error) {
+        if (!disposed) setLoadError(error instanceof Error ? error.message : "Workspace unavailable.");
       }
-  }, [store]);
+    }
+    void refresh();
+    window.addEventListener('focus', refresh);
+    const timer = setInterval(refresh, 30000);
+    return () => { disposed = true; window.removeEventListener('focus', refresh); clearInterval(timer); };
+  }, [shared]);
+  useEffect(() => {
+    if (!store) return;
+    if (!shared) {
+      try { browserWorkspaceData(localStorage, storageKey).save(store); }
+      catch { setStorageWarning("Save failed: browser storage is unavailable."); }
+      return;
+    }
+    if (!confirmed.current || pending.current || JSON.stringify(store) === JSON.stringify(confirmed.current)) return;
+    const previous = confirmed.current;
+    pending.current = true;
+    setSaving(true);
+    setToast("");
+    void (async () => {
+      try {
+        const response = await fetch('/api/workspace', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ before: previous, store }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        confirmed.current = data.store;
+        setStore(data.store);
+        setUserId(data.userId);
+        setStorageWarning("");
+        setToast("Saved to Airtable");
+      } catch (error) {
+        setStore(previous);
+        setToast("");
+        setStorageWarning((error instanceof Error ? error.message : "Save failed.") + " Your last confirmed data is shown. Reload before retrying.");
+      } finally { pending.current = false; setSaving(false); }
+    })();
+  }, [store, shared]);
   useEffect(() => {
     if (toast) {
       const timer = setTimeout(() => setToast(""), 3500);
@@ -225,7 +272,8 @@ export default function Home({
     return (
       <div className="loading">
         <Waves size={40} />
-        Opening your workspace…
+        {loadError || "Opening your workspace…"}
+        {loadError && <button onClick={() => window.location.reload()}>Retry</button>}
       </div>
     );
   const allTasks = store.tasks,
@@ -286,7 +334,7 @@ export default function Home({
         : s,
     );
     setReminderTitle("");
-    setToast("Reminder saved in this browser");
+    setToast(shared ? "Saving reminder…" : "Reminder saved in this browser");
   }
   function completeReminder(id: string) {
     setStore((s) =>
@@ -328,7 +376,7 @@ export default function Home({
 
   function saveRecorded(next: Store, message: string) {
     try {
-      browserWorkspaceData(localStorage, storageKey).save(next);
+      if (!shared) browserWorkspaceData(localStorage, storageKey).save(next);
       setStore(next);
       setStorageWarning("");
       setToast(message);
@@ -537,7 +585,7 @@ export default function Home({
     );
   }
   return (
-    <div className="shell">
+    <div className="shell" inert={shared && saving}>
       <aside className="sidebar">
         <a
           className="brand"
@@ -618,7 +666,7 @@ export default function Home({
           <div className="demo-label">
             <span /> TEAM 2 PROTOTYPE
           </div>
-          <button
+          {!shared && <button
             className="reset"
             onClick={() => {
               if (
@@ -642,7 +690,7 @@ export default function Home({
           >
             <RotateCcw size={13} />
             Reset demo data
-          </button>
+          </button>}
         </div>
       </aside>
       <div className="main-wrap">
@@ -676,12 +724,13 @@ export default function Home({
             )}
           </div>
           <div className="user-switch">
-            <span className="demo-chip">DEMO VIEW</span>
+            <span className="demo-chip">{shared ? "AIRTABLE" : "DEMO VIEW"}</span>
             <span className={`avatar ${user.id}`}>{user.initials}</span>
             <label className="sr-only" htmlFor="demo-user">
-              Demo user
+              Workspace user
             </label>
             <select
+              disabled={shared}
               id="demo-user"
               value={userId}
               onChange={(e) => changeUser(e.target.value)}
@@ -701,7 +750,7 @@ export default function Home({
           <div className={page === "Dashboard" ? "demo-notice dashboard-notice" : "demo-notice"}>
             <Info size={15} />
             <span>
-              Changes are saved in this browser.
+              {shared && saving ? "Saving to Airtable…" : shared ? "Shared workspace · Changes save to Airtable" : "Changes are saved in this browser."}
             </span>
           </div>
           {storageWarning && (
@@ -1496,7 +1545,7 @@ export default function Home({
             setCreate(false);
             openProgram(p.id);
             setToast(
-              "Program created in this browser. Your task plan is ready.",
+              shared ? "Saving program…" : "Program created in this browser. Your task plan is ready.",
             );
           }}
         />
