@@ -153,7 +153,7 @@ Shared attachments support PDF, Word, Excel and common images. The application l
 
 ## Verification and remaining handoff work
 
-December 10 validation includes unit tests, production compilation, authentication integration checks and direct read/write checks against the handoff base. Temporary tests verified template/program/task creation, ownership, deadlines, status, notes, links, archives, reminders, authenticated HTTP saves and attachment upload/download/removal. Unknown membership, cross-origin writes and unauthorized staff edits were rejected.
+December 10 validation passed 46 unit tests, production compilation, three authentication integration checks and direct read/write checks against the handoff base. Template prerequisite creation and removal were also verified against native Airtable links. Temporary tests verified template/program/task creation, ownership, deadlines, status, notes, links, archives, reminders, authenticated HTTP saves and attachment upload/download/removal. Unknown membership, cross-origin writes and unauthorized staff edits were rejected.
 
 Before final submission, complete and record these receiving-owner checks:
 

@@ -760,6 +760,13 @@ export async function persistWorkspace(
       Days: -step.offset,
       Template: ref("Template List", step.profileId),
     }));
+    // Linked prerequisite records may be created in the same template save.
+    // Resolve links only after every new step has an Airtable record ID.
+    await reconcile("Steps", flat(before), stepItems, (step) => ({
+      Dependancies: step.prerequisite
+        ? ref("Steps", `${step.profileId}__${step.prerequisite}`)
+        : [],
+    }));
     await reconcile("Session", before.programs, next.programs, (program) => ({
       "Workspace Name": program.name,
       "Start Date": program.start || null,
