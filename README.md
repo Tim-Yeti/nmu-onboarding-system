@@ -145,6 +145,12 @@ All secrets stay server-side. Never use `NEXT_PUBLIC_` for credentials or commit
 
 `Workspace ID` preserves application identifiers. `Workspace Data` stores application attributes that the original course schema does not represent. Existing formula and lookup fields remain intact. Writable Workspace fields provide status, deadline, owner and name overrides. The original Status and Due Date formulas may therefore differ from their Workspace overrides. Use the application or the Workspace columns when checking saved changes.
 
+### Check saved task changes in Airtable
+
+Open **Work** and use its **Grid view**. The visible columns after the primary formula are ordered as Workspace Name, Workspace Status, Workspace Due, Workspace Owner, Notes, Session, Workspace Files and Workspace Deleted. Legacy formula/lookup columns and internal identifier/JSON columns are hidden in this view and remain available under **Hide fields**.
+
+To verify a task status, locate the task using Workspace Name and read Workspace Status. The WIP separator table is not the task store. Workspace Records contains history, activity and reminders with internal record identifiers. On December 10, the team verified that TEST Angela task appeared in Work with Workspace Status set to In progress.
+
 Records deleted through the application are marked `Workspace Deleted` and omitted from the application. They remain recoverable in Airtable. To inspect active data in Airtable, filter that checkbox to unchecked. Templates and project/task changes are read again on refresh, browser focus and approximately every 30 seconds while the workspace is open. Calendar and Dashboard derive from the same task data.
 
 The interface waits for each save before accepting more edits, reports Airtable errors, and restores its last confirmed state after a failed save. Stale views are rejected with a reload instruction. Writes are serialized within a server process. Airtable provides no atomic transaction across all the related records, so saves on multiple server instances can still race. Avoid simultaneous structural edits during the course handoff. Failed multi-record saves attempt to restore prior fields; an explicit recovery error requires administrator inspection before retrying.
