@@ -115,3 +115,16 @@ test("Airtable decoder preserves empty template collections and excludes deleted
   assert.deepEqual(store.programs, []);
   assert.deepEqual(store.templates, []);
 });
+
+test('deleting a template preserves instructions on existing tasks linked to its steps', () => {
+  const store = decode({
+    Users: [], Site: [], Region: [], Roles: [], 'Workspace Records': [],
+    Session: [{id:'project',fields:{'Start Date':'2026-12-20','Workspace Name':'Project'}}],
+    Work: [{id:'task',fields:{Session:['project'],Steps:['step'],Notes:''}}],
+    'Template List': [{id:'template',fields:{'List Name (Unique)':'Deleted','Workspace Deleted':true}}],
+    Steps: [{id:'step',fields:{'Short Description':'Keep this instruction','Long Description':'Existing task detail',Template:['template'],'Workspace Deleted':true}}],
+  });
+  assert.equal(store.templates!.length,0);
+  assert.equal(store.tasks[0].name,'Keep this instruction');
+  assert.equal(store.tasks[0].description,'Existing task detail');
+});

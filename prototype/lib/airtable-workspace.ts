@@ -134,7 +134,7 @@ export function decode(tables: Tables): Store {
     name: text(row, "List Name (Unique)"),
     steps: [],
   }));
-  const steps = list("Steps").map((row) => {
+  const steps = (tables.Steps || []).map((row) => {
     const data = metadata<Step & { stepId?: string }>(row);
     const days = Number(row.fields.Days || 0);
     return {
@@ -172,7 +172,7 @@ export function decode(tables: Tables): Store {
       (row) => key(row) === template.id,
     )!;
     template.steps = steps
-      .filter((item) => links(item.row, "Template").includes(source.id))
+      .filter((item) => !item.row.fields["Workspace Deleted"] && links(item.row, "Template").includes(source.id))
       .map((item) => item.step);
   }
   const programs: Program[] = list("Session").map((row) => {
@@ -197,8 +197,9 @@ export function decode(tables: Tables): Store {
   const tasks: Task[] = list("Work")
     .map((row) => {
       const data = metadata<Task>(row);
-      const stepRow = find("Steps", links(row, "Steps")[0]);
-      const stepId = stepRow ? metadata<Step>(stepRow).id || stepRow.id : "";
+      const stepRow = (tables.Steps || []).find(step => step.id === links(row, "Steps")[0]);
+      const stepData = stepRow ? metadata<Step & { stepId?: string }>(stepRow) : {};
+      const stepId = stepRow ? stepData.stepId || stepData.id || stepRow.id : "";
       const step = steps.find((item) => item.step.id === stepId)?.step;
       const status =
         text(row, "Workspace Status") ||
