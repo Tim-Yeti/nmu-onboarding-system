@@ -46,7 +46,7 @@ Exact package versions are pinned in `prototype/package-lock.json`. Use `npm ci`
 
 ### 1. Copy the repository
 
-Create or select an NMU-owned GitHub account or organization. The student source repository is private, so arrange access with its owner first. Create an empty receiving repository, then copy the source with Git, replacing the uppercase placeholders.
+Create or select an NMU-owned GitHub account or organization. The source repository is public and can be viewed or copied without an invitation. Create an empty receiving repository, then copy the source with Git, replacing the uppercase placeholders.
 
 ```sh
 git clone https://github.com/Tim-Yeti/nmu-onboarding-system.git
@@ -163,7 +163,7 @@ Before final submission, complete and record these receiving-owner checks:
 - Follow deployment instructions with the receiving accounts and test actual Google consent/callback on the final domain.
 - Admin cross-account editing has passed live browser acceptance. Check Staff and External Partner behavior with real Google accounts if those roles will be used. Their authenticated API permission and save flows passed the integration checks.
 - Finish cleanup of the handoff base and remove disposable test records. Keep reusable templates and necessary relationships. The supplied YMCA template has no linked steps and needs sponsor confirmation before use.
-- Inspect repository history for credentials before widening access. The earlier pattern scan found no matching common secret formats in available history; a dedicated full-history secret scan remains outstanding.
+- Before the repository was made public, a pattern scan covered 60 locally available commits and 246 unique objects and found no matching common credential formats or tracked real environment files. Repeat secret checks when adding credentials or integrations. Pattern scanning cannot prove the absence of every possible sensitive value.
 - Review production security and concurrency limitations before introducing sensitive operational data. There is no malware scanning, external calendar sync, scheduled reminder delivery or organization-wide Google sign-in restriction. Workspace membership provides the data-access restriction.
 
 Store credentials in NMU's hosting secret settings and approved password manager. Restrict access to designated maintainers. Hosting, Airtable API calls and file storage consume the receiving account's quotas; review the selected plans and expected usage. No OpenAI API key is required to run the application.
