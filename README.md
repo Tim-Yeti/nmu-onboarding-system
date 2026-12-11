@@ -13,7 +13,7 @@ The root route `/` uses Google sign-in. When Airtable is configured, it reads an
 
 The public `/demo` route remains available for testing with simulated roles. Its changes stay in that browser's localStorage, with demo attachments in IndexedDB. It combines fictional sample programs and a checked-in snapshot in `prototype/data/airtable-demo.json`. It does not write to the shared Airtable base. Confirm the supplied sample snapshot is approved for public sharing before distributing a deployment.
 
-The linked Airtable base is currently used for integration testing. It retains the course-provided sample Session, Work and user records. Final sample-data cleanup remains pending. The team verified the shared link and Copy base entry. No Airtable automations were configured in the copy when inspected on December 10. Prepare a sanitized final copy after testing and update this link if the base changes.
+The linked Airtable base is the team’s handoff base. On December 10, the team removed its newly created test programs, tasks, files and activity/history records. The team deliberately retained the course-provided Seattle University sample Session, its 141 Work records, and two example.com users as reference examples illustrating the template relationships and workflow. These are sample records, and do not represent a clean, empty operational database. The two templates and 141 reusable Steps are preserved. The shared link and Copy base entry were verified. No Airtable automations were configured in the copy when inspected. NMU can copy this base into its own workspace and remove the reference examples before operational use.
 
 ## Architecture
 
@@ -168,7 +168,7 @@ Before final submission, complete and record these receiving-owner checks:
 - Confirm source-repository access and all submitted links.
 - Follow deployment instructions with the receiving accounts and test actual Google consent/callback on the final domain.
 - Admin cross-account editing has passed live browser acceptance. Check Staff and External Partner behavior with real Google accounts if those roles will be used. Their authenticated API permission and save flows passed the integration checks.
-- Finish cleanup of the handoff base and remove disposable test records. Keep reusable templates and necessary relationships. The supplied YMCA template has no linked steps and needs sponsor confirmation before use.
+- Team-created disposable test records have been removed. Course-provided reference examples are intentionally retained as described above. This documented choice leaves sample data in the submitted base, whereas the assignment asks for a base with no test data. The supplied YMCA template has no linked steps and needs sponsor confirmation before use.
 - Before the repository was made public, a pattern scan covered 60 locally available commits and 246 unique objects and found no matching common credential formats or tracked real environment files. Repeat secret checks when adding credentials or integrations. Pattern scanning cannot prove the absence of every possible sensitive value.
 - Review production security and concurrency limitations before introducing sensitive operational data. There is no malware scanning, external calendar sync, scheduled reminder delivery or organization-wide Google sign-in restriction. Workspace membership provides the data-access restriction.
 
