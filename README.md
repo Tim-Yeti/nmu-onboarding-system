@@ -155,11 +155,13 @@ Shared attachments support PDF, Word, Excel and common images. The application l
 
 December 10 validation passed 47 unit tests, production compilation, three authentication integration checks and direct read/write checks against the handoff base. Template prerequisite creation and removal were also verified against native Airtable links. Temporary tests verified template/program/task creation, ownership, deadlines, status, notes, links, archives, reminders, authenticated HTTP saves and attachment upload/download/removal. Unknown membership, cross-origin writes and unauthorized staff edits were rejected.
 
+Tim and Angela completed a live browser acceptance check on December 10 using their own Google accounts. Tim could see the program and tasks Angela created, and both users confirmed that edits saved by either account became visible to the other. This verifies the current deployment’s real Google login and shared Admin read/write workflow.
+
 Before final submission, complete and record these receiving-owner checks:
 
 - Confirm source-repository access and all submitted links.
 - Follow deployment instructions with the receiving accounts and test actual Google consent/callback on the final domain.
-- Check all three real user roles in the browser and verify task edits appear in Airtable and another signed-in browser.
+- Admin cross-account editing has passed live browser acceptance. Check Staff and External Partner behavior with real Google accounts if those roles will be used. Their authenticated API permission and save flows passed the integration checks.
 - Finish cleanup of the handoff base and remove disposable test records. Keep reusable templates and necessary relationships. The supplied YMCA template has no linked steps and needs sponsor confirmation before use.
 - Inspect repository history for credentials before widening access. The earlier pattern scan found no matching common secret formats in available history; a dedicated full-history secret scan remains outstanding.
 - Review production security and concurrency limitations before introducing sensitive operational data. There is no malware scanning, external calendar sync, scheduled reminder delivery or organization-wide Google sign-in restriction. Workspace membership provides the data-access restriction.
